@@ -862,61 +862,50 @@
     var locker = createScrollLocker();
     var loadToken = 0;
     function build() {
-      dialog = el("dialog", NS + "-lightbox", { "aria-label": "Image viewer" });
-      var body = el("div", NS + "-lb-body");
-      counterEl = el("div", NS + "-lb-counter", { "aria-hidden": "true" });
-      body.appendChild(counterEl);
-      closeBtn = el("button", NS + "-lb-btn " + NS + "-lb-close", {
-        type: "button",
-        "aria-label": "Close image viewer",
-      });
-      closeBtn.textContent = "\u2715";
+      var wrap = document.createElement("div");
+      wrap.innerHTML = '<dialog class="' + NS + '-lightbox" aria-label="Image viewer">' +
+        '<div class="' + NS + '-lb-body">' +
+          '<div class="' + NS + '-lb-counter" aria-hidden="true"></div>' +
+          '<button type="button" class="' + NS + '-lb-btn ' + NS + '-lb-close" aria-label="Close image viewer">\u2715</button>' +
+          '<button type="button" class="' + NS + '-lb-btn ' + NS + '-lb-info-toggle" aria-label="Toggle info panel" aria-pressed="true">\u2139</button>' +
+          '<div class="' + NS + '-lb-stage">' +
+            '<button type="button" class="' + NS + '-lb-btn ' + NS + '-lb-nav ' + NS + '-lb-prev" aria-label="Previous image">\u2039</button>' +
+            '<div class="' + NS + '-lb-spin" aria-hidden="true"></div>' +
+            '<img class="' + NS + '-lb-img" decoding="async">' +
+            '<div class="' + NS + '-lb-brokenmsg">\u56fe\u7247\u52a0\u8f7d\u5931\u8d25\u3002\u53ef\u70b9\u51fb\u300c\u539f\u56fe\u300d\u6253\u5f00\u6216\u4f7f\u7528\u7bad\u5934\u7ee7\u7eed\u67e5\u770b\u3002</div>' +
+            '<button type="button" class="' + NS + '-lb-btn ' + NS + '-lb-nav ' + NS + '-lb-next" aria-label="Next image">\u203a</button>' +
+          '</div>' +
+          '<div class="' + NS + '-lb-info" aria-live="polite" aria-atomic="true">' +
+            '<div class="' + NS + '-author"></div>' +
+            '<div class="' + NS + '-ts"></div>' +
+            '<div class="' + NS + '-lb-exif"></div>' +
+            '<div class="' + NS + '-lb-cap"></div>' +
+            '<div class="' + NS + '-lb-links">' +
+              '<a href="#">\u6e90\u5e16\u5b50</a>' +
+              '<a target="_blank" rel="noopener">\u539f\u56fe</a>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</dialog>';
+      dialog = wrap.firstChild;
+      counterEl = dialog.querySelector("." + NS + "-lb-counter");
+      closeBtn = dialog.querySelector("." + NS + "-lb-close");
+      infoToggleBtn = dialog.querySelector("." + NS + "-lb-info-toggle");
+      stage = dialog.querySelector("." + NS + "-lb-stage");
+      prevBtn = dialog.querySelector("." + NS + "-lb-prev");
+      nextBtn = dialog.querySelector("." + NS + "-lb-next");
+      imgEl = dialog.querySelector("." + NS + "-lb-img");
+      infoEl = dialog.querySelector("." + NS + "-lb-info");
+      authorEl = infoEl.querySelector("." + NS + "-author");
+      tsEl = infoEl.querySelector("." + NS + "-ts");
+      exifEl = infoEl.querySelector("." + NS + "-lb-exif");
+      capEl = infoEl.querySelector("." + NS + "-lb-cap");
+      postLink = infoEl.querySelector("a:first-of-type");
+      origLink = infoEl.querySelector("a:last-of-type");
       closeBtn.addEventListener("click", close);
-      body.appendChild(closeBtn);
-
-      infoToggleBtn = el("button", NS + "-lb-btn " + NS + "-lb-info-toggle", {
-        type: "button",
-        "aria-label": "Toggle info panel",
-      });
-      infoToggleBtn.textContent = "\u2139";
       infoToggleBtn.addEventListener("click", toggleInfo);
-      body.appendChild(infoToggleBtn);
-
-      stage = el("div", NS + "-lb-stage");
-      prevBtn = el("button", NS + "-lb-btn " + NS + "-lb-nav " + NS + "-lb-prev", {
-        type: "button",
-        "aria-label": "Previous image",
-      });
-      prevBtn.textContent = "\u2039";
       prevBtn.addEventListener("click", function () { show(current - 1); });
-      nextBtn = el("button", NS + "-lb-btn " + NS + "-lb-nav " + NS + "-lb-next", {
-        type: "button",
-        "aria-label": "Next image",
-      });
-      nextBtn.textContent = "\u203a";
       nextBtn.addEventListener("click", function () { show(current + 1); });
-      var spinner = el("div", NS + "-lb-spin", { "aria-hidden": "true" });
-      imgEl = document.createElement("img");
-      imgEl.className = NS + "-lb-img";
-      imgEl.decoding = "async";
-      var brokenMsg = el("div", NS + "-lb-brokenmsg");
-      brokenMsg.textContent = "\u672c\u56fe\u52a0\u8f7d\u5931\u8d25\u3002\u53ef\u70b9\u51fb\u300c\u539f\u56fe\u300d\u6253\u5f00\u6216\u4f7f\u7528\u7bad\u5934\u7ee7\u7eed\u67e5\u770b\u3002";
-      stage.appendChild(prevBtn);
-      stage.appendChild(spinner);
-      stage.appendChild(imgEl);
-      stage.appendChild(brokenMsg);
-      stage.appendChild(nextBtn);
-      body.appendChild(stage);
-
-      infoEl = el("div", NS + "-lb-info", { "aria-live": "polite", "aria-atomic": "true" });
-      authorEl = el("div", NS + "-author");
-      tsEl = el("div", NS + "-ts");
-      exifEl = el("div", NS + "-lb-exif");
-      capEl = el("div", NS + "-lb-cap");
-      var links = el("div", NS + "-lb-links");
-      postLink = el("a");
-      postLink.textContent = "\u6e90\u5e16\u5b50";
-      postLink.href = "#";
       if (typeof onOpenPost === "function") {
         postLink.addEventListener("click", function (e) {
           if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -924,26 +913,12 @@
           if (items[current]) onOpenPost(items[current].post);
         });
       }
-      origLink = el("a");
-      origLink.textContent = "\u539f\u56fe";
-      origLink.target = "_blank";
-      origLink.rel = "noopener";
-      links.appendChild(postLink);
-      links.appendChild(origLink);
-      infoEl.appendChild(authorEl);
-      infoEl.appendChild(tsEl);
-      infoEl.appendChild(exifEl);
-      infoEl.appendChild(capEl);
-      infoEl.appendChild(links);
-      body.appendChild(infoEl);
-      dialog.appendChild(body);
       dialog.addEventListener("keydown", onKeydown);
       dialog.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
       dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
       dialog.addEventListener("close", function () { locker.unlock(); });
       document.body.appendChild(dialog);
-    }
-    function preload(index) {
+    }    function preload(index) {
       if (index < 0 || index >= items.length) return;
       var it = items[index];
       var url = (it.image && (it.image.fullUrl || it.image.thumbnailUrl)) || "";
@@ -1070,32 +1045,29 @@
     var locker = createScrollLocker();
     var lastFocused = null;
     function build() {
-      dialog = el("dialog", NS + "-post-modal", { "aria-label": "Source post" });
-      closeBtn = el("button", NS + "-post-close", {
-        type: "button",
-        "aria-label": "Close post",
-      });
-      closeBtn.textContent = "\u2715";
+      var wrap = document.createElement("div");
+      wrap.innerHTML = '<dialog class="' + NS + '-post-modal" aria-label="Source post">' +
+          '<button type="button" class="' + NS + '-post-close" aria-label="Close post">\u2715</button>' +
+          '<div class="' + NS + '-post-header">' +
+            '<span class="' + NS + '-author"></span>' +
+            ' \u2022 ' +
+            '<span class="' + NS + '-ts"></span>' +
+            ' ' +
+            '<span class="' + NS + '-lb-exif"></span>' +
+          '</div>' +
+          '<div class="' + NS + '-post-content"></div>' +
+        '</dialog>';
+      dialog = wrap.firstChild;
+      closeBtn = dialog.querySelector("." + NS + "-post-close");
+      authorEl = dialog.querySelector("." + NS + "-author");
+      tsEl = dialog.querySelector("." + NS + "-ts");
+      exifEl = dialog.querySelector("." + NS + "-lb-exif");
+      contentEl = dialog.querySelector("." + NS + "-post-content");
       closeBtn.addEventListener("click", close);
-      var header = el("div", NS + "-post-header");
-      authorEl = el("span", NS + "-author");
-      tsEl = el("span", NS + "-ts");
-      exifEl = el("span", NS + "-lb-exif");
-      header.appendChild(authorEl);
-      header.appendChild(document.createTextNode(" \u2022 "));
-      header.appendChild(tsEl);
-      if (exifEl) header.appendChild(document.createTextNode(" "));
-      if (exifEl) header.appendChild(exifEl);
-      contentEl = el("div", NS + "-post-content");
-      dialog.appendChild(closeBtn);
-      dialog.appendChild(header);
-      dialog.appendChild(contentEl);
-      document.body.appendChild(dialog);
       dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
       dialog.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
       dialog.addEventListener("keydown", function (e) { if (e.key === "Tab") trapTab(dialog, e); });
-    }
-    function close() {
+    }    function close() {
       if (!dialog) return;
       if (typeof dialog.close === "function" && dialog.open) dialog.close();
       else dialog.removeAttribute("open");
@@ -1152,51 +1124,36 @@
     var dialog, closeBtn;
     var lastFocused = null;
     function build() {
-      dialog = el("dialog", NS + "-help", { "aria-label": "\u5feb\u6377\u952e\u8bf4\u660e" });
-      closeBtn = el("button", NS + "-help-close", {
-        type: "button",
-        "aria-label": "Close help",
-      });
-      closeBtn.textContent = "\u2715";
-      closeBtn.addEventListener("click", close);
-      var title = el("h2", NS + "-help-title");
-      title.textContent = "\u5feb\u6377\u952e\u8bf4\u660e";
+      var shortcutsHtml = '';
       var groups = {};
       shortcutList().forEach(function (s) {
         (groups[s.group] = groups[s.group] || []).push(s);
       });
-      var body = el("div");
       Object.keys(groups).forEach(function (groupName) {
-        var section = el("section", NS + "-help-section");
-        var h = el("h3");
-        h.textContent = groupName;
-        section.appendChild(h);
-        var dl = el("dl", NS + "-help-list");
+        shortcutsHtml += '<section class="' + NS + '-help-section"><h3>' + groupName + '</h3><dl class="' + NS + '-help-list">';
         groups[groupName].forEach(function (s) {
-          var dt = el("dt");
-          dt.textContent = s.keys;
-          var dd = el("dd");
-          dd.textContent = s.desc;
-          dl.appendChild(dt);
-          dl.appendChild(dd);
+          shortcutsHtml += '<dt>' + s.keys + '</dt><dd>' + s.desc + '</dd>';
         });
-        section.appendChild(dl);
-        body.appendChild(section);
+        shortcutsHtml += '</dl></section>';
       });
-      var note = el("p", NS + "-help-note");
-      note.textContent = "\u8bf4\u660e\uff1a\u5feb\u6377\u952e\u4ec5\u5728\u4efb\u4e55\u5bf9\u8bdd\u6846\u672a\u6253\u5f00\u4e14\u7126\u70b9\u4e0d\u5728\u8f93\u5165\u6846\u65f6\u751f\u6548\u3002";
-      body.appendChild(note);
-      dialog.appendChild(closeBtn);
-      dialog.appendChild(title);
-      dialog.appendChild(body);
+      var wrap = document.createElement("div");
+      wrap.innerHTML = '<dialog class="' + NS + '-help" aria-label="\u5feb\u6377\u952e\u8bf4\u660e">' +
+          '<button type="button" class="' + NS + '-help-close" aria-label="Close help">\u2715</button>' +
+          '<h2 class="' + NS + '-help-title">\u5feb\u6377\u952e\u8bf4\u660e</h2>' +
+          '<div>' + shortcutsHtml +
+            '<p class="' + NS + '-help-note">\u8bf4\u660e\uff1a\u5feb\u6377\u952e\u4ec5\u5728\u4efb\u4f55\u5bf9\u8bdd\u6846\u672a\u6253\u5f00\u4e14\u7126\u70b9\u4e0d\u5728\u8f93\u5165\u6846\u65f6\u751f\u6548\u3002</p>' +
+          '</div>' +
+        '</dialog>';
+      dialog = wrap.firstChild;
+      closeBtn = dialog.querySelector("." + NS + "-help-close");
+      closeBtn.addEventListener("click", close);
       document.body.appendChild(dialog);
       dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
       dialog.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
       dialog.addEventListener("keydown", function (e) {
         if (e.key === "Tab") trapTab(dialog, e);
       });
-    }
-    function close() {
+    }    function close() {
       if (!dialog) return;
       if (typeof dialog.close === "function" && dialog.open) dialog.close();
       else dialog.removeAttribute("open");
