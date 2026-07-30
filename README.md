@@ -4,13 +4,13 @@ Responsive gallery view + accessible lightbox for [Chiphell](https://www.chiphel
 
 ## Gallery View
 
-![Gallery View](screenshot-gallery.png)
+![Gallery View](screenshot-gallery.jpg)
 
 Masonry-style photo grid with full-resolution images, author names (in Chiphell red), timestamps, and EXIF data. The toolbar at the top provides all controls.
 
 ## Lightbox Viewer
 
-![Lightbox](screenshot-lightbox.png)
+![Lightbox](screenshot-lightbox.jpg)
 
 Dark immersive lightbox with keyboard navigation, image counter, author info panel, and links to source post / original image.
 
@@ -61,8 +61,8 @@ Images are displayed at full resolution with `loading="lazy"` and `decoding="asy
 chh-gallery-mode.user.js    — Main userscript (self-contained, no build step)
 demo/
   index.html                 — Local preview page with sample data
-screenshot-gallery.png       — Gallery view screenshot
-screenshot-lightbox.png      — Lightbox viewer screenshot
+screenshot-gallery.jpg       — Gallery view screenshot
+screenshot-lightbox.jpg      — Lightbox viewer screenshot
 screenshot-forum-view.png    — Forum view with toolbar screenshot
 ```
 

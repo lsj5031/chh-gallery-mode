@@ -8,66 +8,66 @@
     /* Underlying thread content — only visible if user clicks "论坛".
        Mirrors a real Chiphell viewthread page so the toggle has visible
        contrasting content. */
-    :root { color-scheme: dark; }
+    :root { color-scheme: light; }
     body {
-      background: #181818;
-      color: #c0c0c0;
-      font: 13px/1.6 "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      background: #f8f8f8;
+      color: #444;
+      font: 13px/1.6 微软雅黑, Tahoma, "Microsoft YaHei", Simsun, sans-serif;
       margin: 0;
       padding: 96px 0 24px; /* leave space for the sticky control bar */
     }
     .threadframe {
       max-width: 1080px;
       margin: 0 auto;
-      background: #202020;
-      border: 1px solid #2c2c2c;
+      background: #fff;
+      border: 1px solid #ddd;
     }
     .threadhead {
-      background: #2a2a2a;
-      color: #ffd7b0;
+      background: #f3f3f3;
+      color: #444;
       padding: 14px 20px;
       font-size: 17px;
-      border-bottom: 1px solid #3a3a3a;
+      border-bottom: 1px solid #ddd;
     }
-    .threadhead small { color: #888; font-size: 12px; margin-left: 12px; }
+    .threadhead small { color: #999; font-size: 12px; margin-left: 12px; }
     .postrow {
       display: flex;
-      border-bottom: 1px solid #2c2c2c;
+      border-bottom: 1px solid #eee;
       padding: 14px 20px;
       gap: 16px;
     }
-    .postlhs { width: 220px; flex: 0 0 220px; color: #888; }
-    .postlhs a.xw1 { color: #ffd7b0; font-weight: bold; font-size: 14px; }
-    .postlhs .rank { font-size: 11px; color: #888; margin-top: 4px; }
-    .postlhs .authi { color: #888; font-size: 11px; margin-top: 8px; }
+    .postlhs { width: 220px; flex: 0 0 220px; color: #666; }
+    .postlhs a.xw1 { color: #cc0000; font-weight: bold; font-size: 14px; }
+    .postlhs .rank { font-size: 11px; color: #999; margin-top: 4px; }
+    .postlhs .authi { color: #999; font-size: 11px; margin-top: 8px; }
     .postlhs em { font-style: normal; }
-    .postrhs { flex: 1 1 auto; color: #c0c0c0; }
+    .postrhs { flex: 1 1 auto; color: #444; }
     .postrhs .quote {
-      background: #1a1a1a;
-      border-left: 3px solid #555;
+      background: #f9f9f9;
+      border-left: 3px solid #666;
       padding: 8px 12px;
       margin: 8px 0;
-      color: #888;
+      color: #666;
     }
     .postrhs .sign {
-      border-top: 1px dashed #555;
+      border-top: 1px dashed #ccc;
       padding-top: 8px;
       margin-top: 12px;
-      color: #888;
+      color: #999;
       font-size: 11px;
     }
     .pagination {
       text-align: right;
       padding: 12px 20px;
-      background: #1f1f1f;
-      border-top: 1px solid #2c2c2c;
+      background: #f3f3f3;
+      border-top: 1px solid #ddd;
     }
     .pagination a {
-      color: #7db4ff;
+      color: #a90000;
       text-decoration: none;
       padding: 0 6px;
     }
-    .pagination strong { color: #ffd7b0; padding: 0 6px; }
+    .pagination strong { color: #444; padding: 0 6px; background: #e6e6e6; }
   </style>
 </head>
 <body>
@@ -229,7 +229,7 @@
           exifText: auth[2] || "",
           htmlContent:
             "<p>" + (auth[3] || "无附加文字") + "</p>" +
-            (auth[2] ? ("<p style='color:#7db4ff;font:11px monospace'>" + auth[2] + "</p>") : ""),
+            (auth[2] ? ("<p style='color:#888;font:11px monospace'>" + auth[2] + "</p>") : ""),
           images: userImages,
           pageNumber: 1,
           pageUrl: location.href,

@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         CHH Gallery Mode
-// @namespace    https://github.com/lsj5031/fredmiranda-thread-browser
+// @namespace    https://github.com/lsj5031/chh-gallery-mode
 // @version      0.1.0
 // @description  Responsive gallery + accessible lightbox for Chiphell (Discuz X3.5) photo threads. Only shows user-uploaded attachments (or opted-in external images); excludes avatars, smilies, quoted images, and signatures. Keyboard shortcuts, help modal, declutter, OP-only filter, auto-load.
-// @author       port of lsj5031/fredmiranda-thread-browser
+// @author       lsj5031
 // @match        *://*.chiphell.com/forum.php?mod=viewthread&tid=*
 // @match        *://*.chiphell.com/thread-*.html
 // @match        *://*.chiphell.com/article-*.html
