@@ -116,8 +116,8 @@
   const TEMPLATE_MARKER = "/template/";
   const ATTACH_HREF_TOKEN = "mod=attachment";
   const DEBUG = false;
-  const PATHNAME_REWRITE_RE = /^thread-(\d+)(?:-\d+-\d+)?\.html$/;
-  const PATHNAME_LEGACY_RE = /^forum\.php$/;
+  const PATHNAME_REWRITE_RE = /^\/thread-(\d+)(?:-\d+-\d+)?\.html$/;
+  const PATHNAME_LEGACY_RE = /^\/forum\.php$/;
   const QUERY_REWRITE_RE = /(^|[?;&])mod=viewthread(&|$)/;
   const QUERY_TID_RE = /(^|[?;&])tid=(\d+)/;
   const QUERY_PAGE_RE = /(^|[?;&])page=(\d+)/;
@@ -531,6 +531,18 @@
       const total = parseInt(normalizeWhitespace(pgCount.textContent), 10);
       if (!isNaN(total)) result.lastPageNumber = total;
     }
+    if (result.lastPageNumber === 1) {
+      /* Fallback: legacy Discuz pagination uses / N 页 in a <span>. */
+      const allSpans = pgRoot.querySelectorAll("span");
+      for (let s = 0; s < allSpans.length; s++) {
+        const m = (allSpans[s].textContent || "").match(/\/\s*(\d+)\s*\u9875/);
+        if (m) {
+          const t = parseInt(m[1], 10);
+          if (!isNaN(t) && t > result.lastPageNumber) result.lastPageNumber = t;
+          break;
+        }
+      }
+    }
     const anchors = pgRoot.querySelectorAll("a");
     const numbered = [];
     for (let i = 0; i < anchors.length; i++) {
@@ -542,7 +554,9 @@
         numbered.push({ pageNumber: parsedLink.pageNumber, url: parsedLink.url });
       }
       const np = a.querySelector("span, img");
-      const nextish = np && /\u4e0b\u4e00\u9875/.test(np.textContent || np.alt || "");
+      const nextish =
+        (np && /\u4e0b\u4e00\u9875/.test(np.textContent || np.alt || "")) ||
+        /\u4e0b\u4e00\u9875/.test(text);
       if (nextish || text === "\u00bb" || text === "\u203a" || text === "next") {
         if (parsedLink && !result.nextUrl) result.nextUrl = parsedLink.url;
       }
