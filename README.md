@@ -53,16 +53,14 @@ The script parses Discuz X3.5's DOM to extract attachment images from each post,
 - `static.chiphell.com/forum/` CDN URLs (Chiphell's attachment CDN)
 - External images (opt-in via toolbar toggle)
 
-Images are displayed at full resolution with `loading="lazy"` and `decoding="async"`. The lightbox preloads adjacent images for smooth navigation. Multi-page threads support auto-loading the next page's images into the gallery.
-
-## Project Structure
+Images are displayed at full resolution with `loading="lazy"` and `decoding="async"`. The lightbox preloads adjacent images for smooth navigation. Multi-page threads support auto-loading the next page's images into the gallery.## Project Structure
 
 ```
 chh-gallery-mode.user.js    — Main userscript (self-contained, no build step)
-demo/
-  index.html                 — Local preview page with sample data
 screenshot-gallery.jpg       — Gallery view screenshot
-screenshot-lightbox.jpg      — Lightbox viewer screenshotscreenshot-forum-view.jpg   — Forum view with toolbar screenshot
+screenshot-lightbox.jpg      — Lightbox viewer screenshot
+screenshot-forum-view.jpg    — Forum view with toolbar screenshot
+LICENSE                      — MIT License
 ```
 
 ## License

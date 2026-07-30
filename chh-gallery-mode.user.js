@@ -80,16 +80,13 @@
  *   - https://www.chiphell.com/thread-2852600-1-1.html   (rewrite mode)
  * =============================================================================
  */
-/* eslint-disable no-var */
 (function () {
   "use strict";
   // ---------------------------------------------------------------------------
   // 0. Demo-mode hook so the script can be exercised on a local preview page.
   // ---------------------------------------------------------------------------
-  var DEMO_FLAG = "__CHH_GALLERY_DEMO__";
   var hostIsChh = /(?:^|\.)chiphell\.com$/i.test(location.hostname);
-  var isDemo = !!window[DEMO_FLAG];
-  if (!hostIsChh && !isDemo) return;
+  if (!hostIsChh) return;
 
   // ---------------------------------------------------------------------------
   // 1. Constants
@@ -957,6 +954,7 @@
       dialog.addEventListener("keydown", onKeydown);
       dialog.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
       dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
+      dialog.addEventListener("close", function () { unlockScroll(); });
       document.body.appendChild(dialog);
     }
     function preload(index) {
@@ -1322,10 +1320,9 @@
       "html." + NS + "-declutter .pi," +
       "html." + NS + "-declutter .plhin .plc .pls .pil," +
       "html." + NS + "-declutter #pt," +
-      "html." + NS + "-declutter .bm," +
       "html." + NS + "-declutter .tl[data-injected='forum-chrome']{display:none!important;}",
-      /* .pct (post content table) and .wp (page wrapper) are ancestor
-         containers — only hide them in gallery view, not forum view. */
+      /* .bm (#postlist) and .pct/.wp are ancestor containers — only hide in gallery view */
+      "html." + NS + "-view-gallery." + NS + "-declutter .bm," +
       "html." + NS + "-view-gallery." + NS + "-declutter .pct," +
       "html." + NS + "-view-gallery." + NS + "-declutter .wp{display:none!important;}";
     if (document.getElementById(NS + "-declutter-style")) return;
@@ -1606,126 +1603,6 @@
   // ---------------------------------------------------------------------------
   // 15. Boot
   // ---------------------------------------------------------------------------
-  function initDemo(data) {
-    // data is a ParsedPage. Builds a fake CHH thread structure for visual testing.
-    injectStyles();
-    var settings = loadSettings();
-    var decoded = data && data.posts && data.posts.length
-      ? {
-          pageNumber: data.pageNumber || 1,
-          lastPageNumber: data.lastPageNumber || 1,
-          nextUrl: data.nextUrl || null,
-        }
-      : { pageNumber: 1, lastPageNumber: 1, nextUrl: null };
-
-    var parsed = data || { url: location.href, posts: [], pageNumber: 1, nextUrl: null, lastPageNumber: 1 };
-    var flat = toGalleryItems(parsed);
-    var factory = {
-      parsed: parsed,
-      flat: flat,
-      settings: settings,
-    };
-    var galleryRoot = el("div", NS + "-gallery-root");
-    var gallery = createGallery(galleryRoot, flat.slice(), function (idx, trigger) {
-      factory.lightbox.open(idx, trigger);
-    }, function (post) { factory.postModal.open(post); });
-    factory.gallery = gallery;
-    factory.galleryRoot = galleryRoot;
-    factory.lightbox = createLightbox(flat, function (post) { factory.postModal.open(post); });
-    factory.postModal = createPostModal();
-    factory.helpModal = createHelpModal();
-    factory.bar = null;
-    factory.refreshLightboxRef = function () { factory.lightbox.refreshItems(); };
-    factory.buildPageUrl = function (target) { return buildPageUrlForLegacy("2852600", target); };
-
-    var bar = buildControlBar(settings, {
-      pageNumber: parsed.pageNumber,
-      lastPageNumber: parsed.lastPageNumber,
-      previousUrl: null,
-      nextUrl: parsed.nextUrl,
-      buildPageUrl: function (target) { return buildPageUrlForLegacy("2852600", target); },
-      helpModal: factory.helpModal,
-      reparseRequest: function () { rebuildFilter(); },
-      filterChanged: function () { rebuildFilter(); },
-    });
-    factory.bar = bar;
-
-    document.body.insertBefore(bar.bar, document.body.firstChild);
-    var summary = el("div", NS + "-summary");
-    summary.innerHTML = "\u9879\u76ee\u540d\u79f0\uff1a<strong>BW2026</strong> \u00b7 \u603b\u8ba1\u8d27\u5e01\u6570\u91cf\uff1a<strong>" + flat.length + "</strong> \u4e2a\u53ef\u6d4f\u89c8\u7684\u56fe\u7247\u3002";
-    galleryRoot.appendChild(summary);
-    galleryRoot.appendChild(gallery.grid);
-    document.body.insertBefore(galleryRoot, document.body.firstChild);
-
-    function rebuildFilter() {
-      // Re-render the gallery with current filters applied to `flat`.
-      gallery.grid.textContent = "";
-      items.length = 0;
-      var items = gallery.grid.__items__ = gallery.grid.__items__ || [];
-      items.length = 0;
-      var filtered = flat.filter(function (it) { return !shouldHide(it, settings); });
-      filtered.forEach(function (it, idx) {
-        gallery.grid.appendChild(buildCard(it, idx, function (i, trigger) {
-          // Re-map idx on the live filtered list.
-          var liveIdx = items.indexOf(it);
-          factory.lightbox.open(liveIdx, trigger);
-        }, function (post) { factory.postModal.open(post); }));
-        items.push(it);
-      });
-      empty.style.display = filtered.length ? "none" : "";
-    }
-    var empty = gallery.grid.parentNode.querySelector("." + NS + "-empty");
-    function shouldHide(item, settings) {
-      if (settings.opOnly && parsed.posts.length > 0 && item.post.author !== parsed.posts[0].author) return true;
-      return false;
-    }
-    // Wire global key handler for demo (matches production behavior).
-    document.addEventListener("keydown", function (e) {
-      if (!e) return;
-      var tgt = e.target;
-      if (tgt && /input|textarea|select/i.test(tgt.tagName)) return;
-      if ((tgt && tgt.isContentEditable) || e.altKey || e.ctrlKey || e.metaKey) return;
-      var openDialog = document.querySelector("dialog." + NS + "-lightbox[open], dialog." + NS + "-post-modal[open], dialog." + NS + "-help[open]");
-      if (openDialog) return;
-      if (e.key === "?") { factory.helpModal.open(); e.preventDefault(); }
-      else if (e.key === "f") { settings.view = "forum"; saveSettings(settings); applyView(settings); bar.syncToggles(); }
-      else if (e.key === "g") { settings.view = "gallery"; saveSettings(settings); applyView(settings); rebuildFilter(); bar.syncToggles(); }
-      else if (e.key === "d") { settings.declutter = !settings.declutter; saveSettings(settings); applyDeclutter(settings); bar.syncToggles(); }
-      else if (e.key === "a") { settings.autoLoadNextPage = !settings.autoLoadNextPage; saveSettings(settings); bar.syncToggles(); }
-      else if (e.key === "o") { settings.opOnly = !settings.opOnly; saveSettings(settings); rebuildFilter(); bar.syncToggles(); }
-      else if (e.key === "q") { settings.hideQuotedImages = !settings.hideQuotedImages; saveSettings(settings); rebuildFilter(); bar.syncToggles(); }
-      else if (e.key === "p") { var prev = parsed.previousUrl; if (prev) location.href = prev; }
-      else if (e.key === "n") { var next = parsed.nextUrl; if (next) location.href = next; }
-      else if (e.key === "l") {
-        // Re-fill flat and re-do gallery in loop.
-        var next2 = factory.parsed.nextUrl;
-        if (!next2) return;
-        loadNextPageInline(next2);
-      }
-    });
-    function loadNextPageInline(url) {
-      fetch(url, { credentials: "include" })
-        .then(function (r) { return r.ok ? r.text() : Promise.reject(new Error("HTTP " + r.status)); })
-        .then(function (text) {
-          var doc = new DOMParser().parseFromString(text, "text/html");
-          var nextParsed = parsePage(doc, url, settings.includeExternalImages);
-          nextParsed.posts.forEach(function (p) {
-            flat.push.apply(flat, p.images.map(function (image) { return { image: image, post: p }; }));
-          });
-          factory.parsed.nextUrl = nextParsed.nextUrl || null;
-          factory.lightbox.refreshItems();
-          rebuildFilter();
-        })
-        .catch(function (e) { warn("Manual next page load failed", e); });
-    }
-    factory.loadNextPageInline = loadNextPageInline;
-    settings.view = settings.view || "gallery";
-    applyView(settings);
-    applyDeclutter(settings);
-    rebuildFilter();
-    return factory;
-  }
-
   function initReal() {
     var settings = loadSettings();
     injectStyles();
@@ -1876,20 +1753,5 @@
     });
   }
 
-  // ---------------------------------------------------------------------------
-  // 16. Public hooks (help the demo page reuse the production code)
-  // ---------------------------------------------------------------------------
-  window.CHHGALLERY = {
-    version: "0.1.0",
-    initDemo: initDemo,
-    initReal: initReal,
-    parsePage: parsePage,
-    toGalleryItems: toGalleryItems,
-    settings: DEFAULT_SETTINGS,
-  };
-
-  if (hostIsChh) {
-    initReal();
-  }
-  // Demo entry is invoked via window.CHHGALLERY.initDemo(data).
+  initReal();
 })();
