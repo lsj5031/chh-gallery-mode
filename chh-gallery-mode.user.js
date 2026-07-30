@@ -1816,6 +1816,8 @@
       factory.gallery.clear();
       factory.gallery.append(factory.flat.slice());
       factory.refreshLightboxRef();
+      const countEl = summary.querySelector("." + NS + "-count");
+      if (countEl) countEl.textContent = factory.flat.length;
     }
 
     /**
@@ -1923,7 +1925,7 @@
       parsed.pageNumber +
       " / " +
       (parsed.lastPageNumber || "?") +
-      " \u9875 \u00b7 \u56fe\u7247\uff1a<strong>" +
+      " \u9875 \u00b7 \u56fe\u7247\uff1a<strong class=\"" + NS + "-count\">" +
       flat.length +
       "</strong>";
     galleryRoot.appendChild(summary);
