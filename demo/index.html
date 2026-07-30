@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CHH Gallery Mode — Demo (BW2026)</title>
+  <style>
+    /* Underlying thread content — only visible if user clicks "论坛".
+       Mirrors a real Chiphell viewthread page so the toggle has visible
+       contrasting content. */
+    :root { color-scheme: dark; }
+    body {
+      background: #181818;
+      color: #c0c0c0;
+      font: 13px/1.6 "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      margin: 0;
+      padding: 96px 0 24px; /* leave space for the sticky control bar */
+    }
+    .threadframe {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: #202020;
+      border: 1px solid #2c2c2c;
+    }
+    .threadhead {
+      background: #2a2a2a;
+      color: #ffd7b0;
+      padding: 14px 20px;
+      font-size: 17px;
+      border-bottom: 1px solid #3a3a3a;
+    }
+    .threadhead small { color: #888; font-size: 12px; margin-left: 12px; }
+    .postrow {
+      display: flex;
+      border-bottom: 1px solid #2c2c2c;
+      padding: 14px 20px;
+      gap: 16px;
+    }
+    .postlhs { width: 220px; flex: 0 0 220px; color: #888; }
+    .postlhs a.xw1 { color: #ffd7b0; font-weight: bold; font-size: 14px; }
+    .postlhs .rank { font-size: 11px; color: #888; margin-top: 4px; }
+    .postlhs .authi { color: #888; font-size: 11px; margin-top: 8px; }
+    .postlhs em { font-style: normal; }
+    .postrhs { flex: 1 1 auto; color: #c0c0c0; }
+    .postrhs .quote {
+      background: #1a1a1a;
+      border-left: 3px solid #555;
+      padding: 8px 12px;
+      margin: 8px 0;
+      color: #888;
+    }
+    .postrhs .sign {
+      border-top: 1px dashed #555;
+      padding-top: 8px;
+      margin-top: 12px;
+      color: #888;
+      font-size: 11px;
+    }
+    .pagination {
+      text-align: right;
+      padding: 12px 20px;
+      background: #1f1f1f;
+      border-top: 1px solid #2c2c2c;
+    }
+    .pagination a {
+      color: #7db4ff;
+      text-decoration: none;
+      padding: 0 6px;
+    }
+    .pagination strong { color: #ffd7b0; padding: 0 6px; }
+  </style>
+</head>
+<body>
+  <!-- The script below will inject a control bar + gallery above this body content. -->
+
+  <div class="threadframe" id="postlist">
+    <div class="threadhead" id="thread_subject">
+      [摄影] Bilibili World 2026 上海站 扫荡作战
+      <small>shiori_2003 · 2026-7-28</small>
+    </div>
+    <!-- Demo posts are kept short; the gallery only needs the screenshot. -->
+    <div id="post_2734466">
+      <div class="postrow">
+        <div class="postlhs">
+          <a class="xw1" href="#">shiori_2003</a>
+          <div class="rank">离线</div>
+          <div class="authi">积分 2,661,173</div>
+          <em>发表于 2026-7-28 20:20</em>
+        </div>
+        <div class="postrhs" id="postmessage_2734466">
+          BW2026 大半时间在抢原神的无料；尽力而为了。
+        </div>
+      </div>
+    </div>
+    <div id="post_2734470">
+      <div class="postrow">
+        <div class="postlhs">
+          <a class="xw1" href="#">En.127</a>
+          <div class="rank">离线</div>
+          <div class="authi">积分 76,302</div>
+          <em>发表于 2026-7-28 20:36</em>
+        </div>
+        <div class="postrhs" id="postmessage_2734470">灰常不错的妹子们</div>
+      </div>
+    </div>
+    <div id="post_2734500">
+      <div class="postrow">
+        <div class="postlhs">
+          <a class="xw1" href="#">vicary27</a>
+          <div class="rank">离线</div>
+          <div class="authi">积分 410,920</div>
+          <em>发表于 2026-7-29 13:38</em>
+        </div>
+        <div class="postrhs" id="postmessage_2734500">
+          挺好看啊，要么身材好颜值高，要么人间凶器
+          <div class="quote"><blockquote>支持一下</blockquote></div>
+          <div class="sign">本人器材列表（仅为示意）：Sony A7M4 + 24-70 GM II</div>
+        </div>
+      </div>
+    </div>
+    <div class="pagination">
+      <a href="#">‹‹</a>
+      <a href="#">‹</a>
+      <strong>1</strong>
+      <a href="#">2</a>
+      <a href="#">3</a>
+      <a href="#">12</a>
+      <a href="#">›</a>
+      <a href="#">››</a>
+      &nbsp;<a href="#">下一页</a>
+    </div>
+  </div>
+
+  <script>
+    /* Tell the userscript it's okay to run locally. */
+    window.__CHH_GALLERY_DEMO__ = true;
+
+    /* Mock parsed-page payload, shaped like parsePage() would emit.
+       Using picsum.photos for reproducible, real-loadable images with
+       a variety of aspect ratios, plus assorted EXIF/caption edge cases
+       so we can see every UI branch light up once. */
+    (function () {
+      var MOCK_AUTHORS = [
+        ["shiori_2003", "2026-7-28 20:20",
+          "BW2026 — day 1 at the National Exhibition Center.\n镜头：Sony 16-35 GM II · 光圈 f/1.8 · 快门 1/200 · ISO 800",
+          "开馆前排了 2 小时，差点以为自己前世是哥布林。coser 的战斗力惊人。",
+          true /* isOP */],
+        ["shiori_2003", "2026-7-28 21:06",
+          "Anya poster 摊位\n焦距：35mm · ISO 1600 · WB 自动", null, false],
+        ["shiori_2003", "2026-7-28 21:42",
+          "Genshin noodels station · 队伍 100+ 人", null, false],
+        ["shiori_2003", "2026-7-28 22:18", "BW 灯光秀 · 关闭前最后 5 分钟", null, false],
+        ["shiori_2003", "2026-7-29 09:30", null, "Day 2 — 早班抢无料，把能拿的都拿了。", false],
+        ["shiori_2003", "2026-7-29 10:15", null,
+          "看到 coser 阿姨爷叔混在一起合照，场子温度是真的有。", false],
+
+        ["九思", "2026-7-29 10:53", null,
+          "<div class=\"quote\"><blockquote>以前都是车展看的showgirls</blockquote></div>现在都是原神了",
+          false],
+        ["vicary27", "2026-7-29 13:38", null,
+          "<div class=\"quote\"><blockquote>+10 就是NB</blockquote></div>拍得很好",
+          false],
+        ["LFA9", "2026-7-29 09:20", null,
+          "感谢楼主分享，这种青春气息好难形容。\n\nModel: A7M4 · Exposure: 1/250 · ISO: 2000",
+          false],
+        ["gpedit", "2026-7-29 08:43", null, "现在的妹纸们一个比一个有样儿。", false],
+        ["yausing", "2026-7-28 22:41", null,
+          "<div class=\"sign\">本人器材：R5 + 50L<br />ID：yausing</div>", false],
+        ["复杂旅行", "2026-7-29 13:27", null, "穿 Cos 的人群比例比去年 BW 多了 40% 不止。", false],
+        ["redneck_pervy", "2026-7-29 12:14", null, null, false], /* no caption */
+      ];
+
+      function makeImages(authors, posts) {
+        var imgs = [];
+        // Pictures 1-8: 4×3 (horizontal)
+        for (var i = 1; i <= 8; i++) {
+          imgs.push({ ratio: "4x3", caption: "OP shot " + i, exif: "焦距：24mm · ISO 800" });
+        }
+        // Pictures 9-18: 3×4 (vertical portrait — typical cosplay)
+        for (var j = 9; j <= 18; j++) {
+          imgs.push({ ratio: "3x4", caption: "Portrait " + j, exif: "Aperture f/1.8 · ISO 1600" });
+        }
+        // Pictures 19-24: 16×9 (wide-angle)
+        for (var k = 19; k <= 24; k++) {
+          imgs.push({ ratio: "16x9", caption: "Wide " + k, exif: "" });
+        }
+        return imgs;
+      }
+      var IMG_PLAN = makeImages();
+
+      function imageUrl(spec, idx) {
+        var dims = { "4x3": [1200, 900], "3x4": [1080, 1440], "16x9": [1600, 900] };
+        var d = dims[spec.ratio];
+        // Picsum expects /seed/{seed}/{w}/{h}
+        return "https://picsum.photos/seed/bw2026-" + idx + "/" + d[0] + "/" + d[1];
+      }
+
+      var posts = [];
+      var postId = 2734466;
+      var imgCursor = 0;
+      for (var m = 0; m < MOCK_AUTHORS.length; m++) {
+        var auth = MOCK_AUTHORS[m];
+        var userImages = [];
+        var imgCount;
+        if (auth[0] === "shiori_2003" && m === 0) imgCount = 8;
+        else if (auth[0] === "shiori_2003") imgCount = 4;
+        else if (auth[0] === "vicary27") imgCount = 2;
+        else imgCount = 1;
+        for (var n = 0; n < imgCount; n++) {
+          var spec = IMG_PLAN[imgCursor % IMG_PLAN.length];
+          var url = imageUrl(spec, imgCursor);
+          userImages.push({
+            id: (postId + "-" + n),
+            thumbnailUrl: url,
+            fullUrl: url,
+            attachmentHref: url,
+            alt: auth[0] + " photo " + (n + 1),
+            width: spec.ratio === "3x4" ? 1080 : spec.ratio === "16x9" ? 1600 : 1200,
+            height: spec.ratio === "3x4" ? 1440 : spec.ratio === "16x9" ? 900 : 900,
+          });
+          imgCursor++;
+        }
+        posts.push({
+          id: String(postId),
+          author: auth[0],
+          authorUrl: "https://www.chiphell.com/home.php?mod=space&uid=" + (100 + m),
+          timestampText: auth[1],
+          captionText: auth[3] || "",
+          exifText: auth[2] || "",
+          htmlContent:
+            "<p>" + (auth[3] || "无附加文字") + "</p>" +
+            (auth[2] ? ("<p style='color:#7db4ff;font:11px monospace'>" + auth[2] + "</p>") : ""),
+          images: userImages,
+          pageNumber: 1,
+          pageUrl: location.href,
+          postUrl: "https://www.chiphell.com/forum.php?mod=redirect&goto=findpost&ptid=2852600&pid=" + postId,
+        });
+        postId += 4; // simulate some spread between posts
+      }
+
+      window.__CHH_DEMO_DATA__ = {
+        url: location.href,
+        pageNumber: 1,
+        lastPageNumber: 12,
+        posts: posts,
+        previousUrl: null,
+        nextUrl:
+          "https://www.chiphell.com/forum.php?mod=viewthread&tid=2852600&extra=page%3D1&page=2",
+        lastPageNumber: 12,
+      };
+    })();
+  </script>
+  <script src="../chh-gallery-mode.user.js"></script>
+  <script>
+    /* Hand off mock data to the userscript's demo init. */
+    if (window.CHHGALLERY && typeof window.CHHGALLERY.initDemo === "function") {
+      try { window.CHHGALLERY.initDemo(window.__CHH_DEMO_DATA__); }
+      catch (e) { console.error("[demo] initDemo failed", e); }
+    }
+  </script>
+</body>
+</html>

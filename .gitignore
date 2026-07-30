@@ -1,0 +1,17 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Freebuff / Orca local state
+.freebuff/
+.research/
+
+# Node (if ever needed)
+node_modules/
