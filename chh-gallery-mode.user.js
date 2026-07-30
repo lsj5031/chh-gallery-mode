@@ -403,15 +403,7 @@
     const exifText = extractExif(captionText);
     return { captionText: captionText, htmlContent: htmlContent, exifText: exifText };
   }
-  function imgIsInExcludeZone(img) {
-    if (img.closest(".quote")) return true;
-    if (img.closest("blockquote")) return true;
-    if (img.closest(".sign, .signature")) return true;
-    if (img.closest("[class*='post-sign']")) return true;
-    if (img.closest(".pl .quote")) return true;
-    return false;
-  }
-  function resolveImage(img, postId, index, pageUrl, includeExternal) {
+  function resolveImage(img, postId, index, pageUrl, includeExternal, hideQuotedImages) {
     const rawSrc = img.getAttribute("data-src") || img.getAttribute("src") || "";
     const src = resolveUrl(rawSrc, pageUrl);
     if (!src) return null;
@@ -442,7 +434,10 @@
     const w = parseInt(img.getAttribute("width"), 10);
     const h = parseInt(img.getAttribute("height"), 10);
     if (w && h && w <= 32 && h <= 32) return null;
-    if (imgIsInExcludeZone(img)) return null;
+    // Always exclude signature blocks.
+    if (img.closest(".sign, .signature, [class*='post-sign']")) return null;
+    // Conditionally exclude quoted images based on the hideQuotedImages setting.
+    if (hideQuotedImages && img.closest(".quote, blockquote")) return null;
     const isLocalAttach =
       isContentImageUrl(src) ||
       isContentImageUrl(fullUrl) ||
@@ -463,7 +458,7 @@
       height: isNaN(h) ? null : h,
     };
   }
-  function parsePost(entry, pageUrl, fallbackIndex, includeExternal) {
+  function parsePost(entry, pageUrl, fallbackIndex, includeExternal, hideQuotedImages) {
     const postEl = entry.postEl;
     const postId = entry.postId;
     const body = findMessageBody(postEl);
@@ -482,7 +477,7 @@
     if (body) {
       const imgs = body.querySelectorAll("img");
       for (let i = 0; i < imgs.length; i++) {
-        const ti = resolveImage(imgs[i], postId, i, pageUrl, includeExternal);
+        const ti = resolveImage(imgs[i], postId, i, pageUrl, includeExternal, hideQuotedImages);
         if (ti) images.push(ti);
       }
     }
@@ -564,13 +559,14 @@
    * @param {Document} doc
    * @param {string} pageUrl
    * @param {boolean} includeExternalImages
+   * @param {boolean} [hideQuotedImages]  When true, images inside quote blocks are excluded.
    */
-  function parsePage(doc, pageUrl, includeExternalImages) {
+  function parsePage(doc, pageUrl, includeExternalImages, hideQuotedImages) {
     const entries = findPostContainers(doc);
     const pagination = parsePagination(doc, pageUrl);
     const posts = [];
     for (let i = 0; i < entries.length; i++) {
-      const post = parsePost(entries[i], pageUrl, i, includeExternalImages);
+      const post = parsePost(entries[i], pageUrl, i, includeExternalImages, hideQuotedImages);
       if (post && post.images.length) posts.push(post);
     }
     info(
@@ -691,7 +687,7 @@
   .${NS}-post-content{line-height:1.5;overflow-wrap:anywhere;}
   .${NS}-post-content img{max-width:100%;height:auto;object-fit:contain;}
   .${NS}-post-content a{color:#a90000;}
-  dialog.${NS}-help{padding:20px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#444;max-width:600px;width:90vw;max-height:90vh;overflow:auto;font:13px/1.5 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;}
+  dialog.${NS}-help{padding:20px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#444;max-width:600px;width:90vw;max-height:90vh;overflow:auto;overscroll-behavior:none;font:13px/1.5 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;}
   dialog.${NS}-help::backdrop{background:rgba(0,0,0,.5);}
   dialog.${NS}-help:not([open]){display:none;}
   .${NS}-help-title{margin:0 0 12px;padding-right:32px;font-size:18px;color:#cc0000;}
@@ -1275,7 +1271,7 @@
     return [
       {
         keys: "?",
-        desc: "\u663e\u793a\u5f53\u524d\u5f53\u524d\u5feb\u6377\u952e\u8bf4\u660e",
+        desc: "\u663e\u793a\u5feb\u6377\u952e\u8bf4\u660e",
         group: "\u603b\u4f53",
       },
       {
@@ -1341,6 +1337,7 @@
   function createHelpModal() {
     let dialog, closeBtn;
     let lastFocused = null;
+    const locker = createScrollLocker();
     function build() {
       let shortcutsHtml = "";
       const groups = {};
@@ -1386,18 +1383,20 @@
       dialog.addEventListener("click", function (e) {
         if (e.target === dialog) close();
       });
-      dialog.addEventListener("cancel", function (e) {
-        e.preventDefault();
-        close();
-      });
       dialog.addEventListener("keydown", function (e) {
-        if (e.key === "Tab") trapTab(dialog, e);
+        if (e.key === "Escape") {
+          e.preventDefault();
+          close();
+        } else if (e.key === "Tab") {
+          trapTab(dialog, e);
+        }
       });
     }
     function close() {
       if (!dialog) return;
       if (typeof dialog.close === "function" && dialog.open) dialog.close();
       else dialog.removeAttribute("open");
+      locker.unlock();
       if (lastFocused && document.contains(lastFocused)) lastFocused.focus();
       lastFocused = null;
     }
@@ -1405,6 +1404,7 @@
       if (!dialog) build();
       lastFocused =
         document.activeElement && document.activeElement.focus ? document.activeElement : null;
+      locker.lock();
       if (typeof dialog.showModal === "function") {
         if (!dialog.open) dialog.showModal();
       } else {
@@ -1715,7 +1715,7 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const text = await res.text();
         const doc = new DOMParser().parseFromString(text, "text/html");
-        const nextParsed = parsePage(doc, ctx.parsed.nextUrl, ctx.settings.includeExternalImages);
+        const nextParsed = parsePage(doc, ctx.parsed.nextUrl, ctx.settings.includeExternalImages, ctx.settings.hideQuotedImages);
         if (!nextParsed.posts.length) {
           setStatus(
             "\u4e0b\u4e00\u9875\u672a\u53d1\u73b0\u53ef\u7528\u56fe\u7247\u3002",
@@ -1778,7 +1778,7 @@
     applyModClutter();
     applyDeclutter(settings);
 
-    const parsed = parsePage(document, location.href, settings.includeExternalImages);
+    const parsed = parsePage(document, location.href, settings.includeExternalImages, settings.hideQuotedImages);
     const flat = toGalleryItems(parsed);
     const galleryRoot = el("div", NS + "-gallery-root");
     const factory = {
@@ -1809,7 +1809,7 @@
     };
 
     function reparseGallery() {
-      const fresh = parsePage(document, location.href, factory.settings.includeExternalImages);
+      const fresh = parsePage(document, location.href, factory.settings.includeExternalImages, factory.settings.hideQuotedImages);
       factory.parsed.posts = fresh.posts;
       factory.flat = toGalleryItems(fresh);
       factory.lightbox.updateItems(factory.flat);
@@ -1949,14 +1949,6 @@
           "-help[open]"
       );
       if (openDialog) return;
-      const lightboxOpen = document.querySelector("dialog." + NS + "-lightbox[open]");
-      if (lightboxOpen) {
-        if (e.key === "i") {
-          lightboxOpen.querySelector("." + NS + "-lb-info-toggle").click();
-          e.preventDefault();
-        }
-        return;
-      }
       if (e.key === "?") {
         factory.helpModal.open();
         e.preventDefault();
