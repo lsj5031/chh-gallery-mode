@@ -4,19 +4,19 @@ Responsive gallery view + accessible lightbox for [Chiphell](https://www.chiphel
 
 ## Gallery View
 
-![Gallery View](screenshot-gallery.jpg)
+<img src="screenshot-gallery.jpg" width="100%" alt="Gallery View">
 
 Masonry-style photo grid with full-resolution images, author names (in Chiphell red), timestamps, and EXIF data. The toolbar at the top provides all controls.
 
 ## Lightbox Viewer
 
-![Lightbox](screenshot-lightbox.jpg)
+<img src="screenshot-lightbox.jpg" width="100%" alt="Lightbox">
 
 Dark immersive lightbox with keyboard navigation, image counter, author info panel, and links to source post / original image.
 
 ## Forum View with Toolbar
 
-![Forum View](screenshot-forum-view.jpg)
+<img src="screenshot-forum-view.jpg" width="100%" alt="Forum View">
 
 The toolbar sits at the top of the native forum view, providing quick access to all features without leaving the familiar Chiphell layout.
 
