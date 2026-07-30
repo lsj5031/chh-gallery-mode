@@ -85,36 +85,36 @@
   // ---------------------------------------------------------------------------
   // 0. Demo-mode hook so the script can be exercised on a local preview page.
   // ---------------------------------------------------------------------------
-  var hostIsChh = /(?:^|\.)chiphell\.com$/i.test(location.hostname);
+  const hostIsChh = /(?:^|\.)chiphell\.com$/i.test(location.hostname);
   if (!hostIsChh) return;
 
   // ---------------------------------------------------------------------------
   // 1. Constants
   // ---------------------------------------------------------------------------
-  var NS = "chhg"; // namespace prefix for all generated ids/classes/props
-  var LOG_PREFIX = "[CHH Gallery]";
-  var STORAGE_KEY = "chhg.settings.v2";
-  var UFILES_MARKER = "/data/attachment/forum/";
-  var AVATAR_MARKER = "/data/attachment/avatar/";
-  var UCDATA_MARKER = "/uc_server/data/avatar/";
-  var SMILEY_MARKER = "/static/image/smiley/";
-  var COMMON_ICON_MARKER = "/static/image/common/";
-  var TEMPLATE_MARKER = "/template/";
-  var ATTACH_HREF_TOKEN = "mod=attachment";
-  var DEBUG = false;
-  var AUTO_PAGE_LIMIT = 10;
-  var PATHNAME_REWRITE_RE = /^thread-(\d+)(?:-\d+-\d+)?\.html$/;
-  var PATHNAME_LEGACY_RE = /^forum\.php$/;
-  var QUERY_REWRITE_RE = /(^|[?;&])mod=viewthread(&|$)/;
-  var QUERY_TID_RE = /(^|[?;&])tid=(\d+)/;
-  var QUERY_PAGE_RE = /(^|[?;&])page=(\d+)/;
+  const NS = "chhg"; // namespace prefix for all generated ids/classes/props
+  const LOG_PREFIX = "[CHH Gallery]";
+  const STORAGE_KEY = "chhg.settings.v2";
+  const UFILES_MARKER = "/data/attachment/forum/";
+  const AVATAR_MARKER = "/data/attachment/avatar/";
+  const UCDATA_MARKER = "/uc_server/data/avatar/";
+  const SMILEY_MARKER = "/static/image/smiley/";
+  const COMMON_ICON_MARKER = "/static/image/common/";
+  const TEMPLATE_MARKER = "/template/";
+  const ATTACH_HREF_TOKEN = "mod=attachment";
+  const DEBUG = false;
+  const AUTO_PAGE_LIMIT = 10;
+  const PATHNAME_REWRITE_RE = /^thread-(\d+)(?:-\d+-\d+)?\.html$/;
+  const PATHNAME_LEGACY_RE = /^forum\.php$/;
+  const QUERY_REWRITE_RE = /(^|[?;&])mod=viewthread(&|$)/;
+  const QUERY_TID_RE = /(^|[?;&])tid=(\d+)/;
+  const QUERY_PAGE_RE = /(^|[?;&])page=(\d+)/;
 
   // ---------------------------------------------------------------------------
   // 2. Diagnostics
   // ---------------------------------------------------------------------------
   function warn() {
     try {
-      var args = Array.prototype.slice.call(arguments);
+      const args = Array.prototype.slice.call(arguments);
       args.unshift(LOG_PREFIX);
       console.warn.apply(console, args);
     } catch (e) {
@@ -124,7 +124,7 @@
   function info() {
     if (!DEBUG) return;
     try {
-      var args = Array.prototype.slice.call(arguments);
+      const args = Array.prototype.slice.call(arguments);
       args.unshift(LOG_PREFIX);
       console.info.apply(console, args);
     } catch (e) {
@@ -135,7 +135,7 @@
   // ---------------------------------------------------------------------------
   // 3. Settings (versioned localStorage, fail-open)
   // ---------------------------------------------------------------------------
-  var DEFAULT_SETTINGS = {
+  const DEFAULT_SETTINGS = {
     view: "forum", // "forum" | "gallery"
     declutter: true,
     autoLoadNextPage: false,
@@ -144,15 +144,15 @@
     hideQuotedImages: true,
   };
   function loadSettings() {
-    var settings = Object.assign({}, DEFAULT_SETTINGS);
+    const settings = Object.assign({}, DEFAULT_SETTINGS);
     try {
-      var raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return settings;
-      var parsed = JSON.parse(raw);
+      const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === "object") {
         Object.keys(DEFAULT_SETTINGS).forEach(function (key) {
           if (Object.prototype.hasOwnProperty.call(parsed, key)) {
-            var v = parsed[key];
+            const v = parsed[key];
             if (typeof v === typeof DEFAULT_SETTINGS[key]) settings[key] = v;
           }
         });
@@ -176,7 +176,7 @@
   function resolveUrl(value, base) {
     if (!value) return null;
     try {
-      var u = new URL(value, base || location.href);
+      const u = new URL(value, base || location.href);
       if (u.protocol !== "http:" && u.protocol !== "https:") return null;
       return u.href;
     } catch (e) {
@@ -196,8 +196,8 @@
   function isContentImageUrl(url) {
     if (!url) return false;
     try {
-      var parsed = new URL(url, location.href);
-      var path = parsed.pathname;
+      const parsed = new URL(url, location.href);
+      const path = parsed.pathname;
       if (path.indexOf("..") !== -1 || path.indexOf("//") !== -1) return false;
       // Native attachment (same origin or data/attachment/forum/.../cdn host).
       if (path.indexOf(UFILES_MARKER) === 0) return true;
@@ -212,7 +212,7 @@
   }
   function isChromeImageUrl(url) {
     if (!url) return false;
-    var path = toAbsolutePathname(url);
+    const path = toAbsolutePathname(url);
     return (
       path.indexOf(AVATAR_MARKER) === 0 ||
       path.indexOf(UCDATA_MARKER) === 0 ||
@@ -226,25 +226,25 @@
     return url.indexOf(ATTACH_HREF_TOKEN) !== -1;
   }
   function threadIdFromUrl(url, base) {
-    var u;
+    let u;
     try {
       u = new URL(url, base || location.href);
     } catch (e) {
       return null;
     }
-    var m1 = u.pathname.match(PATHNAME_REWRITE_RE);
+    const m1 = u.pathname.match(PATHNAME_REWRITE_RE);
     if (m1) return m1[1];
-    var m2 = u.search.match(QUERY_TID_RE);
+    const m2 = u.search.match(QUERY_TID_RE);
     if (m2) return m2[2];
     return null;
   }
   function parseThreadPageUrl(url, tid, base) {
     try {
-      var u = new URL(url, base || location.href);
-      var match;
+      const u = new URL(url, base || location.href);
+      let match;
       if ((match = u.pathname.match(PATHNAME_REWRITE_RE))) {
         // thread-{tid}-{page}-{ver}.html (Discuz rewrite)
-        var page = parseInt(match[2] || "1", 10);
+        const page = parseInt(match[2] || "1", 10);
         return {
           url: u.href,
           pageNumber: isNaN(page) ? 1 : page,
@@ -253,10 +253,10 @@
         };
       }
       if (u.pathname.match(PATHNAME_LEGACY_RE) && u.search.match(QUERY_REWRITE_RE)) {
-        var pm = u.search.match(QUERY_PAGE_RE);
-        var p = pm ? parseInt(pm[2], 10) : 1;
+        const pm = u.search.match(QUERY_PAGE_RE);
+        const p = pm ? parseInt(pm[2], 10) : 1;
         // Verify `tid` matches.
-        var tc = u.search.match(QUERY_TID_RE);
+        const tc = u.search.match(QUERY_TID_RE);
         if (!tc || tc[2] !== tid) return null;
         return { url: u.href, pageNumber: isNaN(p) ? 1 : p, index: 0, finalPage: u.search };
       }
@@ -272,13 +272,13 @@
   // Many CHH photographers paste tools add EXIF blocks: cameras, lenses,
   // aperture/shutter/ISO/focal. We extract a single line from the post body
   // so the gallery card and lightbox can show it. We strip common prefixes.
-  var EXIF_LINE_RE =
+  const EXIF_LINE_RE =
     /(?:\b(?:Camera|Lens|Model|焦距|镜头|光圈|快门|ISO|感光度|白平衡|机身|光圈值|快门速度|拍摄日期|Resolution|Date|Expo(?:sure)?)\b[^\n\r]{0,160})/i;
   function extractExif(captionText) {
     if (!captionText) return "";
-    var m = captionText.match(EXIF_LINE_RE);
+    const m = captionText.match(EXIF_LINE_RE);
     if (!m) return "";
-    var s = m[0].trim();
+    const s = m[0].trim();
     if (s.length > 220) return s.slice(0, 219) + "\u2026";
     return s;
   }
@@ -294,15 +294,15 @@
    * In demo mode, a user-supplied root can be passed as `_getRoot()`.
    */
   function findPostContainers(doc) {
-    var root = doc.body || doc;
-    var postEls = root.querySelectorAll('div[id^="post_"]');
-    var seen = new Set();
-    var out = [];
-    for (var i = 0; i < postEls.length; i++) {
-      var el = postEls[i];
+    const root = doc.body || doc;
+    const postEls = root.querySelectorAll('div[id^="post_"]');
+    const seen = new Set();
+    const out = [];
+    for (let i = 0; i < postEls.length; i++) {
+      const el = postEls[i];
       if (seen.has(el)) continue;
       seen.add(el);
-      var idMatch = (el.id || "").match(/^post_(\d+)$/);
+      const idMatch = (el.id || "").match(/^post_(\d+)$/);
       if (!idMatch) continue;
       out.push({ postEl: el, postId: idMatch[1] });
     }
@@ -317,45 +317,45 @@
     );
   }
   function findAuthorName(postEl) {
-    var matches = postEl.querySelectorAll(".authi");
+    const matches = postEl.querySelectorAll(".authi");
     if (matches && matches.length) {
-      for (var i = 0; i < matches.length; i++) {
-        var a = matches[i].querySelector("a.xw1");
+      for (let i = 0; i < matches.length; i++) {
+        const a = matches[i].querySelector("a.xw1");
         if (a && normalizeWhitespace(a.textContent)) return a;
       }
     }
     // Discuz rarely falls back, but support legacy "楼主" markup.
-    var poster = postEl.querySelector('[class*="poster"] a, .firstpost a.xw1');
+    const poster = postEl.querySelector('[class*="poster"] a, .firstpost a.xw1');
     if (poster) return poster;
     return null;
   }
   // Accepts "2026-7-28 20:36" / "2026-7-28  20:36" / "发表于 2026-7-28 20:36"
-  var TS_RE = /(\d{4}[-\/]\d{1,2}[-\/]\d{1,2}\s+\d{1,2}:\d{2}(?::\d{2})?)/;
+  const TS_RE = /(\d{4}[-\/]\d{1,2}[-\/]\d{1,2}\s+\d{1,2}:\d{2}(?::\d{2})?)/;
   function parseTimestamp(postEl) {
-    var em = postEl.querySelector('[id^="authorposton_"]');
+    const em = postEl.querySelector('[id^="authorposton_"]');
     if (em) {
-      var m = normalizeWhitespace(em.textContent).match(TS_RE);
+      const m = normalizeWhitespace(em.textContent).match(TS_RE);
       if (m) return m[1].replace(/\//g, "-");
     }
     // Fallback: search post element descendants for any timestamp-looking span.
-    var nodes = postEl.querySelectorAll("em, span, td, font");
-    for (var i = 0; i < nodes.length; i++) {
-      var m2 = normalizeWhitespace(nodes[i].textContent).match(TS_RE);
+    const nodes = postEl.querySelectorAll("em, span, td, font");
+    for (let i = 0; i < nodes.length; i++) {
+      const m2 = normalizeWhitespace(nodes[i].textContent).match(TS_RE);
       if (m2) return m2[1].replace(/\//g, "-");
     }
     return "";
   }
   function sanitizeHtmlString(html) {
-    var div = document.createElement("div");
+    const div = document.createElement("div");
     div.innerHTML = html;
     div.querySelectorAll("script, style, iframe, object, embed, form").forEach(function (el) {
       el.remove();
     });
     div.querySelectorAll("*").forEach(function (el) {
-      var attrs = el.attributes;
-      for (var i = attrs.length - 1; i >= 0; i--) {
-        var name = attrs[i].name;
-        var value = attrs[i].value;
+      const attrs = el.attributes;
+      for (let i = attrs.length - 1; i >= 0; i--) {
+        const name = attrs[i].name;
+        const value = attrs[i].value;
         if (/^on/i.test(name)) el.removeAttribute(name);
         else if ((name === "href" || name === "src") && /^\s*javascript:/i.test(value)) {
           el.removeAttribute(name);
@@ -366,7 +366,7 @@
   }
   function parseContentExtras(messageBody) {
     if (!messageBody) return { captionText: "", htmlContent: "", exifText: "" };
-    var clone = messageBody.cloneNode(true);
+    const clone = messageBody.cloneNode(true);
     // Remove image nodes BEFORE we capture caption text — image attrs are
     // noisy and not informative in a caption.
     clone.querySelectorAll("img").forEach(function (img) {
@@ -382,11 +382,11 @@
     clone.querySelectorAll(".editinfo, .edited, .editreason").forEach(function (el) {
       el.remove();
     });
-    var captionSource = clone.textContent;
-    var captionText = normalizeWhitespace(captionSource);
+    const captionSource = clone.textContent;
+    const captionText = normalizeWhitespace(captionSource);
     // Quote and signature removal sanitization may have left nothing meaningful.
-    var htmlContent = sanitizeHtmlString(messageBody.innerHTML);
-    var exifText = extractExif(captionText);
+    const htmlContent = sanitizeHtmlString(messageBody.innerHTML);
+    const exifText = extractExif(captionText);
     return { captionText: captionText, htmlContent: htmlContent, exifText: exifText };
   }
   function imgIsInExcludeZone(img) {
@@ -398,26 +398,26 @@
     return false;
   }
   function resolveImage(img, postId, index, pageUrl, includeExternal) {
-    var rawSrc = img.getAttribute("data-src") || img.getAttribute("src") || "";
-    var src = resolveUrl(rawSrc, pageUrl);
+    const rawSrc = img.getAttribute("data-src") || img.getAttribute("src") || "";
+    const src = resolveUrl(rawSrc, pageUrl);
     if (!src) return null;
     // First line of defense: known chrome URL paths.
     if (isChromeImageUrl(src)) return null;
-    var anchor = img.closest("a");
-    var fullUrl = src;
-    var attachmentHref = null;
+    const anchor = img.closest("a");
+    let fullUrl = src;
+    let attachmentHref = null;
     if (anchor) {
-      var href = anchor.getAttribute("href") || "";
+      const href = anchor.getAttribute("href") || "";
       if (isForumAttachmentLink(href) || /\.jpe?g|\.png|\.gif|\.webp|\.bmp/i.test(href)) {
-        var resolvedHref = resolveUrl(href, pageUrl);
+        const resolvedHref = resolveUrl(href, pageUrl);
         if (resolvedHref) attachmentHref = resolvedHref;
       }
     }
     if (img.id && img.id.indexOf("aimg_") === 0) {
       // Discuz attach image: prefer the file= attribute as the full-URL.
-      var fileAttr = img.getAttribute("file");
+      const fileAttr = img.getAttribute("file");
       if (fileAttr) {
-        var resolvedFile = resolveUrl(fileAttr, pageUrl);
+        const resolvedFile = resolveUrl(fileAttr, pageUrl);
         if (resolvedFile) fullUrl = resolvedFile;
       }
     } else if (isContentImageUrl(src)) {
@@ -425,17 +425,17 @@
     } else if (attachmentHref) {
       fullUrl = attachmentHref;
     }
-    var w = parseInt(img.getAttribute("width"), 10);
-    var h = parseInt(img.getAttribute("height"), 10);
+    const w = parseInt(img.getAttribute("width"), 10);
+    const h = parseInt(img.getAttribute("height"), 10);
     if (w && h && w <= 32 && h <= 32) return null;
     if (imgIsInExcludeZone(img)) return null;
-    var isLocalAttach =
+    const isLocalAttach =
       isContentImageUrl(src) ||
       isContentImageUrl(fullUrl) ||
       !!attachmentHref ||
       (img.id && img.id.indexOf("aimg_") === 0);
     if (!isLocalAttach && !includeExternal) return null;
-    var thumb = src;
+    const thumb = src;
     // For .thumb.jpg style suffixes (Discuz convention), the thumbnail is src,
     // but if src appears to be the *full* image (no ".thumb." in the path),
     // it would still render acceptably at grid size. Browsers handle this.
@@ -450,20 +450,20 @@
     };
   }
   function parsePost(entry, pageUrl, fallbackIndex, includeExternal) {
-    var postEl = entry.postEl;
-    var postId = entry.postId;
-    var body = findMessageBody(postEl);
-    var posterEl = findAuthorName(postEl);
-    var authorName = posterEl ? normalizeWhitespace(posterEl.textContent) || "Unknown" : "Unknown";
-    var authorUrl = posterEl && posterEl.tagName === "A" ? resolveUrl(posterEl.getAttribute("href"), pageUrl) : null;
-    var tsText = parseTimestamp(postEl);
-    var extras = parseContentExtras(body);
-    var stableId = postId || pageUrl + "#idx" + fallbackIndex;
-    var images = [];
+    const postEl = entry.postEl;
+    const postId = entry.postId;
+    const body = findMessageBody(postEl);
+    const posterEl = findAuthorName(postEl);
+    const authorName = posterEl ? normalizeWhitespace(posterEl.textContent) || "Unknown" : "Unknown";
+    const authorUrl = posterEl && posterEl.tagName === "A" ? resolveUrl(posterEl.getAttribute("href"), pageUrl) : null;
+    const tsText = parseTimestamp(postEl);
+    const extras = parseContentExtras(body);
+    const stableId = postId || pageUrl + "#idx" + fallbackIndex;
+    const images = [];
     if (body) {
-      var imgs = body.querySelectorAll("img");
-      for (var i = 0; i < imgs.length; i++) {
-        var ti = resolveImage(imgs[i], postId, i, pageUrl, includeExternal);
+      const imgs = body.querySelectorAll("img");
+      for (let i = 0; i < imgs.length; i++) {
+        const ti = resolveImage(imgs[i], postId, i, pageUrl, includeExternal);
         if (ti) images.push(ti);
       }
     }
@@ -482,7 +482,7 @@
     };
   }
   function parsePageNumberFromUrl(url) {
-    var parsed = parseThreadPageUrl(url, threadIdFromUrl(url));
+    const parsed = parseThreadPageUrl(url, threadIdFromUrl(url));
     if (parsed) return parsed.pageNumber;
     return 1;
   }
@@ -492,48 +492,48 @@
    *  - Fallback: a known list of pages inferred from a non-empty "next" link.
    */
   function parsePagination(doc, pageUrl) {
-    var result = {
+    const result = {
       pageNumber: 1,
       previousUrl: null,
       nextUrl: null,
       lastPageNumber: 1,
     };
-    var tid = threadIdFromUrl(pageUrl);
-    var pgRoot = doc.querySelector("div.pg");
+    const tid = threadIdFromUrl(pageUrl);
+    const pgRoot = doc.querySelector("div.pg");
     if (!pgRoot) {
       // Fall back to known-current from URL.
-      var pp = parsePageNumberFromUrl(pageUrl);
+      const pp = parsePageNumberFromUrl(pageUrl);
       result.pageNumber = pp;
       result.lastPageNumber = pp;
       return result;
     }
-    var currentEl = pgRoot.querySelector("strong");
+    const currentEl = pgRoot.querySelector("strong");
     if (currentEl) {
-      var n = parseInt(normalizeWhitespace(currentEl.textContent), 10);
+      const n = parseInt(normalizeWhitespace(currentEl.textContent), 10);
       if (!isNaN(n)) result.pageNumber = n;
     }
-    var pgCount = pgRoot.querySelector("em");
+    const pgCount = pgRoot.querySelector("em");
     if (pgCount) {
-      var total = parseInt(normalizeWhitespace(pgCount.textContent), 10);
+      const total = parseInt(normalizeWhitespace(pgCount.textContent), 10);
       if (!isNaN(total)) result.lastPageNumber = total;
     }
-    var anchors = pgRoot.querySelectorAll("a");
-    var numbered = [];
-    for (var i = 0; i < anchors.length; i++) {
-      var a = anchors[i];
-      var href = a.getAttribute("href") || "";
-      var text = normalizeWhitespace(a.textContent);
-      var parsedLink = tid ? parseThreadPageUrl(href, tid) : null;
+    const anchors = pgRoot.querySelectorAll("a");
+    const numbered = [];
+    for (let i = 0; i < anchors.length; i++) {
+      const a = anchors[i];
+      const href = a.getAttribute("href") || "";
+      const text = normalizeWhitespace(a.textContent);
+      const parsedLink = tid ? parseThreadPageUrl(href, tid) : null;
       if (parsedLink && /^\d+$/.test(text)) {
         numbered.push({ pageNumber: parsedLink.pageNumber, url: parsedLink.url });
       }
-      var np = a.querySelector("span, img");
-      var nextish = np && /\u4e0b\u4e00\u9875/.test(np.textContent || np.alt || "");
+      const np = a.querySelector("span, img");
+      const nextish = np && /\u4e0b\u4e00\u9875/.test(np.textContent || np.alt || "");
       if (nextish || text === "\u00bb" || text === "\u203a" || text === "next") {
         if (parsedLink && !result.nextUrl) result.nextUrl = parsedLink.url;
       }
     }
-    var cur = result.pageNumber;
+    const cur = result.pageNumber;
     numbered.forEach(function (np) {
       if (np.pageNumber === cur - 1) result.previousUrl = np.url;
       if (np.pageNumber === cur + 1 && !result.nextUrl) result.nextUrl = np.url;
@@ -547,11 +547,11 @@
    * @param {boolean} includeExternalImages
    */
   function parsePage(doc, pageUrl, includeExternalImages) {
-    var entries = findPostContainers(doc);
-    var pagination = parsePagination(doc, pageUrl);
-    var posts = [];
-    for (var i = 0; i < entries.length; i++) {
-      var post = parsePost(entries[i], pageUrl, i, includeExternalImages);
+    const entries = findPostContainers(doc);
+    const pagination = parsePagination(doc, pageUrl);
+    const posts = [];
+    for (let i = 0; i < entries.length; i++) {
+      const post = parsePost(entries[i], pageUrl, i, includeExternalImages);
       if (post && post.images.length) posts.push(post);
     }
     info(
@@ -691,7 +691,7 @@
   }
   function injectStyles() {
     if (document.getElementById(NS + "-style")) return;
-    var style = document.createElement("style");
+    const style = document.createElement("style");
     style.id = NS + "-style";
     style.textContent = styleText();
     document.head.appendChild(style);
@@ -701,7 +701,7 @@
   // 8. Gallery renderer
   // ---------------------------------------------------------------------------
   function el(tag, cls, attrs) {
-    var node = document.createElement(tag);
+    const node = document.createElement(tag);
     if (cls) node.className = cls;
     if (attrs) {
       Object.keys(attrs).forEach(function (k) {
@@ -711,7 +711,7 @@
     return node;
   }
   function toGalleryItems(parsedPage) {
-    var items = [];
+    const items = [];
     parsedPage.posts.forEach(function (post) {
       post.images.forEach(function (image) {
         items.push({ image: image, post: post });
@@ -720,18 +720,18 @@
     return items;
   }
   function buildCard(item, index, onOpen, onOpenPost) {
-    var post = item.post;
-    var image = item.image;
-    var card = el("div", NS + "-card");
-    var thumbWrap = el("div", NS + "-thumbwrap");
-    var trigger = el("button", NS + "-thumbbtn", {
+    const post = item.post;
+    const image = item.image;
+    const card = el("div", NS + "-card");
+    const thumbWrap = el("div", NS + "-thumbwrap");
+    const trigger = el("button", NS + "-thumbbtn", {
       type: "button",
       "aria-label": "View image " + (index + 1) + " by " + post.author,
     });
     if (typeof onOpen === "function") {
       trigger.addEventListener("click", function () { onOpen(index, trigger); });
     }
-    var img = el("img", NS + "-thumb");
+    const img = el("img", NS + "-thumb");
     img.loading = "lazy";
     img.decoding = "async";
     img.alt = image.alt || (post.author + " \u7167\u7247");
@@ -741,31 +741,31 @@
     }
     img.src = image.fullUrl || image.thumbnailUrl;
     img.addEventListener("error", function () { img.classList.add(NS + "-broken"); });
-    var broken = el("div", NS + "-broken-label");
+    const broken = el("div", NS + "-broken-label");
     broken.textContent = "\u56fe\u7247\u52a0\u8f7d\u5931\u8d25";
     trigger.appendChild(img);
     trigger.appendChild(broken);
     thumbWrap.appendChild(trigger);
     card.appendChild(thumbWrap);
 
-    var meta = el("div", NS + "-meta");
-    var author = el("div", NS + "-author");
+    const meta = el("div", NS + "-meta");
+    const author = el("div", NS + "-author");
     author.textContent = post.author;
     meta.appendChild(author);
     if (post.timestampText) {
-      var ts = el("div", NS + "-ts");
+      const ts = el("div", NS + "-ts");
       ts.textContent = post.timestampText;
       meta.appendChild(ts);
     }
     if (post.exifText) {
-      var exif = el("div", NS + "-exif");
+      const exif = el("div", NS + "-exif");
       exif.textContent = post.exifText;
       meta.appendChild(exif);
     }
     card.appendChild(meta);
 
-    var links = el("div", NS + "-cardlinks");
-    var postLink = el("a");
+    const links = el("div", NS + "-cardlinks");
+    const postLink = el("a");
     postLink.href = post.postUrl || "javascript:void(0)";
     postLink.textContent = "\u6e90\u6587\u672c\u9605\u8bfb";
     if (typeof onOpenPost === "function") {
@@ -776,7 +776,7 @@
       });
     }
     links.appendChild(postLink);
-    var fullLink = el("a");
+    const fullLink = el("a");
     fullLink.href = image.fullUrl || image.thumbnailUrl;
     fullLink.target = "_blank";
     fullLink.rel = "noopener";
@@ -787,17 +787,17 @@
   }
   function createGallery(root, items, onOpen, onOpenPost) {
     root.textContent = "";
-    var empty = el("div", NS + "-empty");
+    const empty = el("div", NS + "-empty");
     empty.textContent = "\u672c\u9875\u672a\u53d1\u73b0\u53ef\u4ee5\u6d4f\u89c8\u7684\u56fe\u7247\u3002\u5207\u6362\u56de\u539f\u59cb\u8bba\u575b\u67e5\u770b\u3002";
     empty.style.display = items.length ? "none" : "";
     root.appendChild(empty);
-    var grid = el("div", NS + "-grid");
+    const grid = el("div", NS + "-grid");
     root.appendChild(grid);
-    var live = items.slice();
+    const live = items.slice();
     items.length = 0;
     function append(newItems) {
-      var start = items.length;
-      var frag = document.createDocumentFragment();
+      const start = items.length;
+      const frag = document.createDocumentFragment();
       newItems.forEach(function (it, offset) {
         frag.appendChild(buildCard(it, start + offset, onOpen, onOpenPost));
       });
@@ -812,19 +812,19 @@
   // ---------------------------------------------------------------------------
   // 9. Lightbox controller
   // ---------------------------------------------------------------------------
-  var FOCUSABLE =
+  const FOCUSABLE =
     "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled])," +
     " textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"])";
 
   // --- Shared dialog helpers ---
   function trapTab(dialog, e) {
-    var nodes = Array.prototype.filter.call(
+    const nodes = Array.prototype.filter.call(
       dialog.querySelectorAll(FOCUSABLE),
       function (n) { return !n.disabled && n.offsetParent !== null && n.getAttribute("aria-hidden") !== "true"; });
     if (!nodes.length) return;
-    var first = nodes[0];
-    var last = nodes[nodes.length - 1];
-    var active = document.activeElement;
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+    const active = document.activeElement;
     if (e.shiftKey) {
       if (active === first || !dialog.contains(active)) { e.preventDefault(); last.focus(); }
     } else if (active === last || !dialog.contains(active)) {
@@ -832,9 +832,9 @@
     }
   }
   function createScrollLocker() {
-    var wasLocked = false;
-    var savedX = 0;
-    var savedY = 0;
+    let wasLocked = false;
+    let savedX = 0;
+    let savedY = 0;
     return {
       isLocked: function () { return document.documentElement.classList.contains(NS + "-noscroll"); },
       lock: function () {
@@ -854,15 +854,14 @@
     };
   }
   function createLightbox(items, onOpenPost) {
-    var dialog, stage, imgEl, counterEl, prevBtn, nextBtn, closeBtn, infoToggleBtn,
-      authorEl, tsEl, exifEl, capEl, postLink, origLink, infoEl;
-    var current = -1;
-    var lastFocused = null;
-    var infoVisible = true;
-    var locker = createScrollLocker();
-    var loadToken = 0;
+    let dialog, stage, imgEl, counterEl, prevBtn, nextBtn, closeBtn, infoToggleBtn, authorEl, tsEl, exifEl, capEl, postLink, origLink, infoEl;
+    let current = -1;
+    let lastFocused = null;
+    let infoVisible = true;
+    const locker = createScrollLocker();
+    let loadToken = 0;
     function build() {
-      var wrap = document.createElement("div");
+      const wrap = document.createElement("div");
       wrap.innerHTML = '<dialog class="' + NS + '-lightbox" aria-label="Image viewer">' +
         '<div class="' + NS + '-lb-body">' +
           '<div class="' + NS + '-lb-counter" aria-hidden="true"></div>' +
@@ -920,26 +919,26 @@
       document.body.appendChild(dialog);
     }    function preload(index) {
       if (index < 0 || index >= items.length) return;
-      var it = items[index];
-      var url = (it.image && (it.image.fullUrl || it.image.thumbnailUrl)) || "";
+      const it = items[index];
+      const url = (it.image && (it.image.fullUrl || it.image.thumbnailUrl)) || "";
       if (!url) return;
-      var pre = new Image();
+      const pre = new Image();
       pre.decoding = "async";
       pre.src = url;
     }
     function show(index) {
       if (index < 0 || index >= items.length) return;
       current = index;
-      var item = items[index];
-      var image = item.image;
-      var post = item.post;
-      var token = ++loadToken;
+      const item = items[index];
+      const image = item.image;
+      const post = item.post;
+      const token = ++loadToken;
       stage.classList.remove(NS + "-loaded", NS + "-broken");
-      var nextImg = document.createElement("img");
+      const nextImg = document.createElement("img");
       nextImg.className = NS + "-lb-img";
       nextImg.decoding = "async";
       nextImg.alt = image.alt || (post.author + " photo");
-      var fullUrl = image.fullUrl || image.thumbnailUrl;
+      const fullUrl = image.fullUrl || image.thumbnailUrl;
       nextImg.addEventListener("load", function () {
         if (token !== loadToken) return;
         stage.classList.add(NS + "-loaded");
@@ -993,7 +992,7 @@
       infoToggleBtn.setAttribute("aria-pressed", String(infoVisible));
     }
     function refreshItems() {
-      var isOpen = dialog && (dialog.open || dialog.hasAttribute("open"));
+      const isOpen = dialog && (dialog.open || dialog.hasAttribute("open"));
       if (!isOpen || current < 0) return;
       counterEl.textContent = current + 1 + " / " + items.length;
       prevBtn.disabled = current <= 0;
@@ -1041,11 +1040,11 @@
   // 10. Source-post modal
   // ---------------------------------------------------------------------------
   function createPostModal() {
-    var dialog, closeBtn, authorEl, tsEl, exifEl, contentEl;
-    var locker = createScrollLocker();
-    var lastFocused = null;
+    let dialog, closeBtn, authorEl, tsEl, exifEl, contentEl;
+    const locker = createScrollLocker();
+    let lastFocused = null;
     function build() {
-      var wrap = document.createElement("div");
+      const wrap = document.createElement("div");
       wrap.innerHTML = '<dialog class="' + NS + '-post-modal" aria-label="Source post">' +
           '<button type="button" class="' + NS + '-post-close" aria-label="Close post">\u2715</button>' +
           '<div class="' + NS + '-post-header">' +
@@ -1121,11 +1120,11 @@
     ];
   }
   function createHelpModal() {
-    var dialog, closeBtn;
-    var lastFocused = null;
+    let dialog, closeBtn;
+    let lastFocused = null;
     function build() {
-      var shortcutsHtml = '';
-      var groups = {};
+      let shortcutsHtml = '';
+      const groups = {};
       shortcutList().forEach(function (s) {
         (groups[s.group] = groups[s.group] || []).push(s);
       });
@@ -1136,7 +1135,7 @@
         });
         shortcutsHtml += '</dl></section>';
       });
-      var wrap = document.createElement("div");
+      const wrap = document.createElement("div");
       wrap.innerHTML = '<dialog class="' + NS + '-help" aria-label="\u5feb\u6377\u952e\u8bf4\u660e">' +
           '<button type="button" class="' + NS + '-help-close" aria-label="Close help">\u2715</button>' +
           '<h2 class="' + NS + '-help-title">\u5feb\u6377\u952e\u8bf4\u660e</h2>' +
@@ -1179,19 +1178,19 @@
   // 12. Control bar + view switching
   // ---------------------------------------------------------------------------
   function applyView(settings, refreshLightbox) {
-    var root = document.documentElement;
+    const root = document.documentElement;
     if (settings.view === "gallery") root.classList.add(NS + "-view-gallery");
     else root.classList.remove(NS + "-view-gallery");
     if (typeof refreshLightbox === "function") refreshLightbox();
   }
   function applyDeclutter(settings) {
-    var root = document.documentElement;
+    const root = document.documentElement;
     if (settings.declutter) root.classList.add(NS + "-declutter");
     else root.classList.remove(NS + "-declutter");
   }
   function applyModClutter() {
     // Add a CSS rule that hides forum noise when declutter is on.
-    var style = document.createElement("style");
+    const style = document.createElement("style");
     style.id = NS + "-declutter-style";
     style.textContent =
       "html." + NS + "-declutter .sign," +
@@ -1216,16 +1215,16 @@
    * we look for it via plausible selectors.
    */
   function hideNativeWhenGallery() {
-    var candidates = [
+    const candidates = [
       "#postlist",                        // chiphell & many Discuz threads
       ".t table",                         // fallback
       "[id^='postlist_']",
       "form#moderate",
       ".plhin",
     ];
-    var markerCls = NS + "-native-hidden";
-    for (var i = 0; i < candidates.length; i++) {
-      var els = document.querySelectorAll(candidates[i]);
+    const markerCls = NS + "-native-hidden";
+    for (let i = 0; i < candidates.length; i++) {
+      const els = document.querySelectorAll(candidates[i]);
       if (els && els.length) {
         els.forEach(function (el) { el.classList.add(markerCls); });
         if (i === 0) {
@@ -1240,14 +1239,14 @@
     }
   }
   function buildControlBar(settings, ctx) {
-    var bar = el("div", NS + "-bar");
-    var seg = el("div", NS + "-seg", { role: "group" });
-    var forumBtn = el("button", null, {
+    const bar = el("div", NS + "-bar");
+    const seg = el("div", NS + "-seg", { role: "group" });
+    const forumBtn = el("button", null, {
       type: "button",
       "aria-label": "Show forum view",
     });
     forumBtn.textContent = "\u8bba\u575b";
-    var galleryBtn = el("button", null, {
+    const galleryBtn = el("button", null, {
       type: "button",
       "aria-label": "Show gallery view",
     });
@@ -1256,45 +1255,45 @@
     seg.appendChild(galleryBtn);
     bar.appendChild(seg);
 
-    var declutterBtn = el("button", NS + "-btn", { type: "button" });
+    const declutterBtn = el("button", NS + "-btn", { type: "button" });
     declutterBtn.textContent = "\u9690\u85cf\u5143\u7d20";
     bar.appendChild(declutterBtn);
 
-    var externalBtn = el("button", NS + "-btn", { type: "button" });
+    const externalBtn = el("button", NS + "-btn", { type: "button" });
     externalBtn.textContent = "\u5916\u90e8\u56fe";
     bar.appendChild(externalBtn);
 
-    var opOnlyBtn = el("button", NS + "-btn", { type: "button" });
+    const opOnlyBtn = el("button", NS + "-btn", { type: "button" });
     opOnlyBtn.textContent = "\u53ea\u770b\u697c\u4e3b";
     bar.appendChild(opOnlyBtn);
 
-    var quotedBtn = el("button", NS + "-btn", { type: "button" });
+    const quotedBtn = el("button", NS + "-btn", { type: "button" });
     quotedBtn.textContent = "\u9690\u85cf\u5f15\u7528";
     bar.appendChild(quotedBtn);
 
-    var autoLoadBtn = el("button", NS + "-btn", { type: "button" });
+    const autoLoadBtn = el("button", NS + "-btn", { type: "button" });
     autoLoadBtn.textContent = "\u4e0b\u62c9\u52a0\u8f7d";
     bar.appendChild(autoLoadBtn);
 
-    var spacer = el("div", NS + "-spacer");
+    const spacer = el("div", NS + "-spacer");
     bar.appendChild(spacer);
 
-    var pageInfo = el("span", NS + "-pageinfo");
+    const pageInfo = el("span", NS + "-pageinfo");
     pageInfo.textContent = "\u7b2c " + ctx.pageNumber + " / " + (ctx.lastPageNumber || "?") + " \u9875";
     bar.appendChild(pageInfo);
 
     if (ctx.previousUrl) {
-      var prevBtn = el("a", NS + "-btn", { href: ctx.previousUrl });
+      const prevBtn = el("a", NS + "-btn", { href: ctx.previousUrl });
       prevBtn.textContent = "\u2039 \u4e0a\u4e00\u9875";
       bar.appendChild(prevBtn);
     }
     if (ctx.nextUrl) {
-      var nextBtn = el("a", NS + "-btn", { href: ctx.nextUrl });
+      const nextBtn = el("a", NS + "-btn", { href: ctx.nextUrl });
       nextBtn.textContent = "\u4e0b\u4e00\u9875 \u203a";
       bar.appendChild(nextBtn);
     }
-    var jumpLabel = el("label", NS + "-btn");
-    var jumpInput = el("input", NS + "-jump", {
+    const jumpLabel = el("label", NS + "-btn");
+    const jumpInput = el("input", NS + "-jump", {
       type: "number",
       min: "1",
       max: String(ctx.lastPageNumber || 99),
@@ -1302,23 +1301,23 @@
       "aria-label": "Jump to page",
     });
     jumpLabel.style.padding = "0";
-    var jumpText = el("span", null, {});
+    const jumpText = el("span", null, {});
     jumpText.textContent = "Go";
     jumpLabel.appendChild(jumpInput);
     jumpLabel.appendChild(document.createTextNode(" "));
-    var goBtn = el("button", NS + "-btn", { type: "button" });
+    const goBtn = el("button", NS + "-btn", { type: "button" });
     goBtn.textContent = "\u8df3\u8f6c";
     goBtn.addEventListener("click", goToPage);
     bar.appendChild(jumpLabel);
     bar.appendChild(goBtn);
 
-    var helpBtn = el("button", NS + "-btn", { type: "button" });
+    const helpBtn = el("button", NS + "-btn", { type: "button" });
     helpBtn.textContent = "?";
     helpBtn.title = "Keyboard shortcuts";
     helpBtn.addEventListener("click", function () { ctx.helpModal.open(); });
     bar.appendChild(helpBtn);
 
-    var loadStatus = el("div", NS + "-load-status", { "aria-live": "polite" });
+    const loadStatus = el("div", NS + "-load-status", { "aria-live": "polite" });
     bar.appendChild(loadStatus);
 
     function syncToggles() {
@@ -1377,9 +1376,9 @@
     });
 
     function goToPage() {
-      var v = parseInt(jumpInput.value, 10);
+      const v = parseInt(jumpInput.value, 10);
       if (!v || v < 1) return;
-      var targetUrl = ctx.buildPageUrl && ctx.buildPageUrl(v);
+      const targetUrl = ctx.buildPageUrl && ctx.buildPageUrl(v);
       if (targetUrl) location.href = targetUrl;
     }
     jumpInput.addEventListener("keydown", function (e) {
@@ -1411,9 +1410,9 @@
   // 14. Auto-load loop
   // ---------------------------------------------------------------------------
   function createAutoLoader(ctx) {
-    var sentinel = el("div", NS + "-sentinel");
+    const sentinel = el("div", NS + "-sentinel");
     ctx.galleryRoot.appendChild(sentinel);
-    var observer = null;
+    let observer = null;
     function setStatus(text, color) {
       if (!ctx.bar || !ctx.bar.loadStatus) return;
       ctx.bar.loadStatus.textContent = text;
@@ -1430,11 +1429,11 @@
       ctx.nextPageLoadInFlight = true;
       setStatus("\u6b63\u5728\u52a0\u8f7d\u4e0b\u4e00\u9875\u2026", "#7db4ff");
       try {
-        var res = await fetch(ctx.parsed.nextUrl, { credentials: "include" });
+        const res = await fetch(ctx.parsed.nextUrl, { credentials: "include" });
         if (!res.ok) throw new Error("HTTP " + res.status);
-        var text = await res.text();
-        var doc = new DOMParser().parseFromString(text, "text/html");
-        var nextParsed = parsePage(
+        const text = await res.text();
+        const doc = new DOMParser().parseFromString(text, "text/html");
+        const nextParsed = parsePage(
           doc,
           ctx.parsed.nextUrl,
           ctx.settings.includeExternalImages
@@ -1486,22 +1485,22 @@
   // 15. Boot
   // ---------------------------------------------------------------------------
   function initReal() {
-    var settings = loadSettings();
+    const settings = loadSettings();
     injectStyles();
     applyModClutter();
     applyDeclutter(settings);
 
-    var parsed = parsePage(document, location.href, settings.includeExternalImages);
-    var flat = toGalleryItems(parsed);
-    var galleryRoot = el("div", NS + "-gallery-root");
-    var factory = {
+    const parsed = parsePage(document, location.href, settings.includeExternalImages);
+    const flat = toGalleryItems(parsed);
+    const galleryRoot = el("div", NS + "-gallery-root");
+    const factory = {
       parsed: parsed,
       flat: flat,
       settings: settings,
       nextPageLoadInFlight: false,
       galleryRoot: galleryRoot,
     };
-    var gallery = createGallery(galleryRoot, flat.slice(), function (idx, trigger) {
+    const gallery = createGallery(galleryRoot, flat.slice(), function (idx, trigger) {
       factory.lightbox.open(idx, trigger);
     }, function (post) { factory.postModal.open(post); });
     factory.gallery = gallery;
@@ -1510,12 +1509,12 @@
     factory.helpModal = createHelpModal();
     factory.refreshLightboxRef = function () { factory.lightbox.refreshItems(); };
 
-    var tid = threadIdFromUrl(location.href) || "";
-    var isRewrite = PATHNAME_REWRITE_RE.test(location.pathname);
+    const tid = threadIdFromUrl(location.href) || "";
+    const isRewrite = PATHNAME_REWRITE_RE.test(location.pathname);
     factory.buildPageUrl = function (target) {
       return buildPageUrl(tid, target, isRewrite);
     };
-    var bar = buildControlBar(settings, {
+    const bar = buildControlBar(settings, {
       pageNumber: parsed.pageNumber,
       lastPageNumber: parsed.lastPageNumber,
       previousUrl: parsed.previousUrl,
@@ -1524,12 +1523,12 @@
       buildPageUrl: factory.buildPageUrl,
       helpModal: factory.helpModal,
       reparseRequest: function () {
-        var fresh = parsePage(document, location.href, settings.includeExternalImages);
+        const fresh = parsePage(document, location.href, settings.includeExternalImages);
         factory.parsed.posts = fresh.posts;
         factory.flat = toGalleryItems(fresh);
         factory.lightbox.updateItems(factory.flat);
         factory.gallery.grid.textContent = "";
-        var live = factory.flat.slice();
+        const live = factory.flat.slice();
         factory.gallery.append(live);
         factory.refreshLightboxRef();
       },
@@ -1537,8 +1536,8 @@
     });
     factory.bar = bar;
     factory.bar.bar.classList.add(NS + "-real-bar");
-    var order = [];
-    var cardData = [];
+    const order = [];
+    const cardData = [];
     flat.forEach(function (it, idx) {
       order.push(it);
       cardData.push(it);
@@ -1549,11 +1548,11 @@
       return false;
     }
     function updateOpOnlyVisibility() {
-      var grid = factory.gallery.grid;
-      var cards = grid.children;
-      var items = factory.flat;
-      for (var i = 0; i < cards.length; i++) {
-        var card = cards[i];
+      const grid = factory.gallery.grid;
+      const cards = grid.children;
+      const items = factory.flat;
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
         if (i < items.length && isHidden(items[i])) {
           card.style.display = "none";
         } else {
@@ -1564,9 +1563,9 @@
 
     hideNativeWhenGallery();
     document.body.insertBefore(bar.bar, document.body.firstChild);
-    var summary = el("div", NS + "-summary");
-    var titleEl = document.querySelector("#thread_subject, h1.ts, #nv_first strong");
-    var titleText = titleEl ? normalizeWhitespace(titleEl.textContent) || "Chiphell thread" : "Chiphell thread";
+    const summary = el("div", NS + "-summary");
+    const titleEl = document.querySelector("#thread_subject, h1.ts, #nv_first strong");
+    const titleText = titleEl ? normalizeWhitespace(titleEl.textContent) || "Chiphell thread" : "Chiphell thread";
     summary.innerHTML =
       "\u4e3b\u9898\uff1a<strong>" + escapeHtml(titleText) + "</strong> \u00b7 \u7b2c " + parsed.pageNumber +
       " / " + (parsed.lastPageNumber || "?") + " \u9875 \u00b7 \u56fe\u7247\uff1a<strong>" + flat.length + "</strong>";
@@ -1574,20 +1573,20 @@
     galleryRoot.appendChild(gallery.grid);
     document.body.insertBefore(galleryRoot, document.body.firstChild);
 
-    var loader = createAutoLoader(factory);
+    const loader = createAutoLoader(factory);
     factory.loader = loader;
     if (settings.autoLoadNextPage) loader.start();
 
     document.addEventListener("keydown", function (e) {
       if (!e) return;
-      var tgt = e.target;
+      const tgt = e.target;
       if (tgt && /input|textarea|select/i.test(tgt.tagName)) return;
       if ((tgt && tgt.isContentEditable) || e.altKey || e.ctrlKey || e.metaKey) return;
-      var openDialog = document.querySelector(
+      const openDialog = document.querySelector(
         "dialog." + NS + "-lightbox[open], dialog." + NS + "-post-modal[open], dialog." + NS + "-help[open]"
       );
       if (openDialog) return;
-      var lightboxOpen = document.querySelector("dialog." + NS + "-lightbox[open]");
+      const lightboxOpen = document.querySelector("dialog." + NS + "-lightbox[open]");
       if (lightboxOpen) {
         if (e.key === "i") { lightboxOpen.querySelector("." + NS + "-lb-info-toggle").click(); e.preventDefault(); }
         return;
@@ -1612,7 +1611,7 @@
         settings.hideQuotedImages = !settings.hideQuotedImages;
         saveSettings(settings);
         bar.syncToggles();
-        var fresh = parsePage(document, location.href, settings.includeExternalImages);
+        const fresh = parsePage(document, location.href, settings.includeExternalImages);
         factory.parsed.posts = fresh.posts;
         factory.flat = toGalleryItems(fresh);
         factory.lightbox.updateItems(factory.flat);
