@@ -1316,7 +1316,6 @@
     style.textContent =
       "html." + NS + "-declutter .sign," +
       "html." + NS + "-declutter .signature," +
-      "html." + NS + "-declutter .pct," +
       "html." + NS + "-declutter .poster .rank," +
       "html." + NS + "-declutter .authi .xg1{padding-right:0!important;}" +
       "html." + NS + "-declutter .psth," +
@@ -1324,8 +1323,11 @@
       "html." + NS + "-declutter .plhin .plc .pls .pil," +
       "html." + NS + "-declutter #pt," +
       "html." + NS + "-declutter .bm," +
-      "html." + NS + "-declutter .wp," +
-      "html." + NS + "-declutter .tl[data-injected='forum-chrome']{display:none!important;}";
+      "html." + NS + "-declutter .tl[data-injected='forum-chrome']{display:none!important;}",
+      /* .pct (post content table) and .wp (page wrapper) are ancestor
+         containers — only hide them in gallery view, not forum view. */
+      "html." + NS + "-view-gallery." + NS + "-declutter .pct," +
+      "html." + NS + "-view-gallery." + NS + "-declutter .wp{display:none!important;}";
     if (document.getElementById(NS + "-declutter-style")) return;
     document.head.appendChild(style);
   }

@@ -16,7 +16,7 @@ Dark immersive lightbox with keyboard navigation, image counter, author info pan
 
 ## Forum View with Toolbar
 
-![Forum View](screenshot-forum-view.png)
+![Forum View](screenshot-forum-view.jpg)
 
 The toolbar sits at the top of the native forum view, providing quick access to all features without leaving the familiar Chiphell layout.
 
@@ -62,8 +62,7 @@ chh-gallery-mode.user.js    — Main userscript (self-contained, no build step)
 demo/
   index.html                 — Local preview page with sample data
 screenshot-gallery.jpg       — Gallery view screenshot
-screenshot-lightbox.jpg      — Lightbox viewer screenshot
-screenshot-forum-view.png    — Forum view with toolbar screenshot
+screenshot-lightbox.jpg      — Lightbox viewer screenshotscreenshot-forum-view.jpg   — Forum view with toolbar screenshot
 ```
 
 ## License
