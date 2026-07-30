@@ -15,7 +15,9 @@
  * =============================================================================
  * CONFIRMED DOM CONTRACT — Chiphell (Discuz X3.5)
  * -----------------------------------------------------------------------------
- * Inspected thread: https://www.chiphell.com/forum.php?mod=viewthread&tid=2852600
+ * Inspected threads:
+ *   - https://www.chiphell.com/forum.php?mod=viewthread&tid=2852600
+ *   - https://www.chiphell.com/thread-2853764-1-1.html
  * Layout: Discuz! X3.5 classic table-based viewthread, UTF-8, Chinese.
  *
  * POST CONTAINER (stable key):
@@ -36,21 +38,33 @@
  *   <td class="t_msg" id="postmessage_2734466">
  *     ... [attach] tags rendered as:
  *     <ignore_js_op>
- *       <a href="forum.php?mod=attachment&aid=MTIzNDU2fGF0dGFjaG1lbnR8MTI4NDAwMHww&nothumb=yes" target="_blank">
- *         <img id="aimg_987654" file="data/attachment/forum/202607/28/abc123.jpg"
- *              src="data/attachment/forum/202607/28/abc123.jpg.thumb.jpg"
- *              border="0" />
- *       </a>
+ *       <img id="aimg_987654" aid="987654"
+ *            src="static/image/common/none.gif"       ← PLACEHOLDER in raw HTML!
+ *            zoomfile="https://static.chiphell.com/forum/202607/28/abc123.jpg"
+ *            file="https://static.chiphell.com/forum/202607/28/abc123.jpg"
+ *            class="zoom" width="980" inpost="1" />
+ *       <div class="tip tip_4 aimg_tip" ...></div>   ← per-image tooltip div
  *     </ignore_js_op>
  *     ...
  *     <div class="quote"><blockquote>quoted text</blockquote></div>  ← skip
  *   </td>
  *
+ * DYNAMIC IMAGE LOADING (critical — 2026-07-30 update):
+ *   Chiphell now serves attachment images from static.chiphell.com CDN.
+ *   The server-rendered HTML contains only ~10 <img> tags with placeholder
+ *   src="static/image/common/none.gif". JavaScript dynamically:
+ *     1. Inserts additional <img> tags into <ignore_js_op> containers
+ *     2. Replaces src with the real CDN URL from the file= attribute
+ *   The raw HTML has ~10 <img> tags but 134+ after JS completes.
+ *   A MutationObserver re-parses the page when new images appear.
+ *
  * CONTENT IMAGES (what we want):
- *   1. Attachment images: <img id="aimg_*" file="data/attachment/forum/...">
- *      - `file` carries the full-size URL (preferred).
- *      - `src`  is the thumbnail (data/attachment/.../foo.jpg.thumb.jpg).
- *      - Enclosing anchor (forum.php?mod=attachment&...&nothumb=yes) confirms full-URL.
+ *   1. Attachment images: <img id="aimg_*" file="https://static.chiphell.com/forum/...">
+ *      - `file` carries the full-size CDN URL (preferred, always present).
+ *      - `zoomfile` also carries the full-size CDN URL.
+ *      - `src` is a PLACEHOLDER (none.gif) in raw HTML; JS replaces it.
+ *      - After JS runs, `src` == `file` == `zoomfile` (no separate thumbnail).
+ *      - No enclosing <a> tag (images sit directly inside <ignore_js_op>).
  *   2. Hot-linked (external) images: <img src="https://i.imgur.com/...">
  *
  * EXCLUDE:
@@ -818,7 +832,11 @@
       empty.style.display = items.length ? "none" : "";
     }
     append(live);
-    return { grid: grid, append: append };
+    function clear() {
+      items.length = 0;
+      grid.textContent = "";
+    }
+    return { grid: grid, append: append, clear: clear };
   }
 
   // ---------------------------------------------------------------------------
@@ -1790,6 +1808,59 @@
       factory.lightbox.refreshItems();
     };
 
+    function reparseGallery() {
+      const fresh = parsePage(document, location.href, factory.settings.includeExternalImages);
+      factory.parsed.posts = fresh.posts;
+      factory.flat = toGalleryItems(fresh);
+      factory.lightbox.updateItems(factory.flat);
+      factory.gallery.clear();
+      factory.gallery.append(factory.flat.slice());
+      factory.refreshLightboxRef();
+    }
+
+    /**
+     * Watch for dynamically inserted images (Chiphell loads attachment images
+     * via JavaScript after the initial HTML — only ~10 placeholder <img> tags
+     * are in the server-rendered HTML; JS inserts the rest and replaces
+     * src="static/image/common/none.gif" with real CDN URLs).
+     */
+    function setupMutationObserver() {
+      let pendingReparse = null;
+      const observerConfig = {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["src", "file"],
+      };
+      const observer = new MutationObserver(function (mutations) {
+        for (let i = 0; i < mutations.length; i++) {
+          const m = mutations[i];
+          if (m.type === "childList") {
+            for (let j = 0; j < m.addedNodes.length; j++) {
+              const n = m.addedNodes[j];
+              if (n.nodeType === 1 && (n.tagName === "IMG" || (n.querySelector && n.querySelector("img")))) {
+                scheduleReparse();
+                return;
+              }
+            }
+          } else if (m.type === "attributes" && m.target.tagName === "IMG") {
+            scheduleReparse();
+            return;
+          }
+        }
+      });
+      function scheduleReparse() {
+        if (pendingReparse) clearTimeout(pendingReparse);
+        pendingReparse = setTimeout(function () {
+          pendingReparse = null;
+          observer.disconnect();
+          reparseGallery();
+          observer.observe(document.body, observerConfig);
+        }, 500);
+      }
+      observer.observe(document.body, observerConfig);
+    }
+
     const tid = threadIdFromUrl(location.href) || "";
     const isRewrite = PATHNAME_REWRITE_RE.test(location.pathname);
     factory.buildPageUrl = function (target) {
@@ -1804,14 +1875,7 @@
       buildPageUrl: factory.buildPageUrl,
       helpModal: factory.helpModal,
       reparseRequest: function () {
-        const fresh = parsePage(document, location.href, settings.includeExternalImages);
-        factory.parsed.posts = fresh.posts;
-        factory.flat = toGalleryItems(fresh);
-        factory.lightbox.updateItems(factory.flat);
-        factory.gallery.grid.textContent = "";
-        const live = factory.flat.slice();
-        factory.gallery.append(live);
-        factory.refreshLightboxRef();
+        reparseGallery();
       },
       filterChanged: function () {
         updateOpOnlyVisibility();
@@ -1927,13 +1991,7 @@
         settings.hideQuotedImages = !settings.hideQuotedImages;
         saveSettings(settings);
         bar.syncToggles();
-        const fresh = parsePage(document, location.href, settings.includeExternalImages);
-        factory.parsed.posts = fresh.posts;
-        factory.flat = toGalleryItems(fresh);
-        factory.lightbox.updateItems(factory.flat);
-        factory.gallery.grid.textContent = "";
-        factory.gallery.append(factory.flat.slice());
-        factory.refreshLightboxRef();
+        reparseGallery();
       } else if (e.key === "p") {
         if (parsed.previousUrl) location.href = parsed.previousUrl;
       } else if (e.key === "n") {
@@ -1945,6 +2003,9 @@
 
     applyView(settings);
     updateOpOnlyVisibility();
+
+    // Start watching for dynamically loaded images.
+    setupMutationObserver();
   }
 
   function escapeHtml(s) {
