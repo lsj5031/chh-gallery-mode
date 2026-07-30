@@ -575,170 +575,119 @@
   // 7. Styles (namespaced, reversible)
   // ---------------------------------------------------------------------------
   function styleText() {
-    return [
-      /* ---- Chiphell-matching light theme ---- */
-      /* control bar */
-      "." + NS + "-bar{position:sticky;top:0;z-index:2147483000;display:flex;flex-wrap:wrap;",
-      "gap:8px;align-items:center;padding:8px 12px;",
-      "background:#f3f3f3;color:#444;border-bottom:1px solid #ddd;",
-      "font:13px/1.4 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;}",
-      "." + NS + "-bar *{box-sizing:border-box;}",
-      "." + NS + "-seg{display:inline-flex;border:1px solid #ccc;border-radius:4px;overflow:hidden;}",
-      "." + NS + "-seg button{background:#fff;color:#666;border:0;padding:5px 12px;",
-      "cursor:pointer;font:inherit;transition:background .15s,color .15s;}",
-      "." + NS + "-seg button+button{border-left:1px solid #ccc;}",
-      "." + NS + "-seg button:hover{background:#e8e8e8;}",
-      "." + NS + "-seg button[aria-pressed=\"true\"]{background:#a90000;color:#fff;font-weight:bold;}",
-      "." + NS + "-btn{background:#fff;color:#666;border:1px solid #ccc;border-radius:4px;",
-      "padding:5px 10px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block;",
-      "transition:background .15s,color .15s;}",
-      "." + NS + "-btn[aria-pressed=\"true\"]{background:#a90000;color:#fff;font-weight:bold;}",
-      "." + NS + "-btn:disabled{opacity:.4;cursor:default;}",
-      "." + NS + "-bar a." + NS + "-btn:hover,." + NS + "-bar button:hover:not(:disabled){background:#e8e8e8;}",
-      "." + NS + "-bar :focus-visible{outline:2px solid #a90000;outline-offset:2px;}",
-      "." + NS + "-pageinfo{opacity:.8;}",
-      "." + NS + "-jump{width:60px;padding:4px;border:1px solid #848484;border-radius:2px;",
-      "background:#fff;color:#444;font:inherit;}",
-      "." + NS + "-spacer{flex:1 1 auto;}",
-      "." + NS + "-note{opacity:.65;font-size:12px;}",
-      "." + NS + "-load-status{flex:1 1 100%;min-height:1.4em;color:#666;}",
-      "." + NS + "-summary{padding:8px 16px;background:#f3f3f3;color:#444;",
-      "font:13px/1.5 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;",
-      "border-bottom:1px solid #ddd;display:flex;gap:16px;flex-wrap:wrap;}",
-      "." + NS + "-summary strong{color:#a90000;font-weight:bold;}",
-      "@media (max-width:700px){." + NS + "-bar{align-items:stretch;}",
-      "." + NS + "-spacer{display:none;}.", NS + "-pageinfo{flex:1 1 100%;}",
-      "." + NS + "-seg,." + NS + "-seg button,." + NS + "-btn{min-height:40px;}",
-      "." + NS + "-jump{width:72px;min-height:40px;}",
-      "." + NS + "-grid{column-count:2;}",
-      "." + NS + "-bar button,." + NS + "-bar a." + NS + "-btn{font-size:13px;}",
-      "label." + NS + "-btn{user-select:none;}}",
-      "@media (min-width:701px) and (max-width:1100px){." + NS + "-grid{column-count:3;}}",
-      /* view switching (reversible) */
-      "html." + NS + "-view-gallery .chhg-native-hidden{display:none !important;}",
-      "." + NS + "-gallery-root{display:none;}",
-      "html." + NS + "-view-gallery ." + NS + "-gallery-root{display:block;}",
-      /* gallery grid */
-      "." + NS + "-grid{padding:16px;background:#f8f8f8;",
-      "column-count:4;column-gap:16px;}",
-      "." + NS + "-card{display:inline-block;width:100%;vertical-align:top;",
-      "background:#fff;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;",
-      "color:#444;font:13px/1.4 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;",
-      "margin-bottom:16px;page-break-inside:avoid;break-inside:avoid;",
-      "transition:box-shadow .2s;}",
-      "." + NS + "-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.1);}",
-      "." + NS + "-thumbwrap{position:relative;background:#f0f0f0;line-height:0;}",
-      "." + NS + "-thumb{display:block;width:100%;height:auto;object-fit:contain;background:#f0f0f0;}",
-      "." + NS + "-thumb." + NS + "-broken{min-height:120px;}",
-      "." + NS + "-broken-label{position:absolute;inset:0;display:none;align-items:center;",
-      "justify-content:center;color:#999;font-size:12px;text-align:center;padding:8px;}",
-      "." + NS + "-thumb." + NS + "-broken + ." + NS + "-broken-label{display:flex;}",
-      "." + NS + "-meta{padding:8px 10px;display:flex;flex-direction:column;gap:4px;}",
-      "." + NS + "-author{font-weight:bold;color:#cc0000;}",
-      "." + NS + "-ts{font-size:11px;color:#999;}",
-      "." + NS + "-exif{font-size:11px;color:#888;",
-      "white-space:pre-wrap;overflow-wrap:anywhere;}",
-      "." + NS + "-cardlinks{margin-top:auto;padding:8px 10px;display:flex;gap:12px;",
-      "border-top:1px solid #eee;}",
-      "." + NS + "-cardlinks a{color:#a90000;text-decoration:none;font-size:12px;}",
-      "." + NS + "-cardlinks a:hover{text-decoration:underline;color:#cc0000;}",
-      "." + NS + "-empty{padding:32px 16px;color:#999;background:#f8f8f8;text-align:center;}",
-      /* declutter (reversible) */
-      "html." + NS + "-declutter ." + NS + "-declutter-hidden{display:none !important;}",
-      /* thumb trigger */
-      "." + NS + "-thumbbtn{display:block;width:100%;padding:0;margin:0;border:0;",
-      "background:#f0f0f0;cursor:zoom-in;line-height:0;}",
-      "." + NS + "-thumbbtn:focus-visible{outline:2px solid #a90000;outline-offset:-2px;}",
-      /* lightbox dialog — dark backdrop for immersive image viewing */
-      "dialog." + NS + "-lightbox{padding:0;border:0;background:transparent;",
-      "max-width:100vw;max-height:100vh;width:100vw;height:100vh;color:#eee;",
-      "font:13px/1.45 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;overflow:hidden;}",
-      "dialog." + NS + "-lightbox::backdrop{background:rgba(0,0,0,.85);}",
-      "dialog." + NS + "-lightbox:not([open]){display:none;}",
-      "." + NS + "-lb-body{position:fixed;inset:0;display:flex;flex-direction:column;}",
-      "." + NS + "-lb-stage{position:relative;flex:1 1 auto;display:flex;align-items:center;",
-      "justify-content:center;min-height:0;padding:56px 64px 8px;background:#000;}",
-      "." + NS + "-lb-img{max-width:100%;max-height:100%;width:auto;height:auto;",
-      "object-fit:contain;background:#000;}",
-      "." + NS + "-lb-img." + NS + "-broken{display:none;}",
-      "." + NS + "-lb-brokenmsg{display:none;color:#bbb;text-align:center;}",
-      "." + NS + "-lb-stage." + NS + "-broken ." + NS + "-lb-brokenmsg{display:block;}",
-      "." + NS + "-lb-spin{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);",
-      "width:36px;height:36px;border-radius:50%;border:3px solid #555;border-top-color:#a90000;",
-      "animation:" + NS + "-spin 1s linear infinite;}",
-      "." + NS + "-lb-stage." + NS + "-loaded ." + NS + "-lb-spin,",
-      "." + NS + "-lb-stage." + NS + "-broken ." + NS + "-lb-spin{display:none;}",
-      "@keyframes " + NS + "-spin{to{transform:translate(-50%,-50%) rotate(360deg);}}",
-      /* lightbox controls */
-      "." + NS + "-lb-btn{position:absolute;z-index:2;background:rgba(0,0,0,.5);color:#fff;",
-      "border:1px solid rgba(255,255,255,.2);border-radius:6px;cursor:pointer;",
-      "font:inherit;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;}",
-      "." + NS + "-lb-btn:hover:not(:disabled){background:rgba(0,0,0,.75);}",
-      "." + NS + "-lb-btn:disabled{opacity:.3;cursor:default;}",
-      "." + NS + "-lb-btn:focus-visible{outline:2px solid #a90000;outline-offset:2px;}",
-      "." + NS + "-lb-close{top:10px;right:12px;width:40px;height:40px;font-size:22px;}",
-      "." + NS + "-lb-info-toggle{top:10px;right:60px;width:40px;height:40px;font-size:16px;}",
-      "." + NS + "-lb-nav{top:50%;transform:translateY(-50%);width:48px;height:64px;font-size:28px;}",
-      "." + NS + "-lb-prev{left:10px;}",
-      "." + NS + "-lb-next{right:10px;}",
-      "." + NS + "-lb-counter{position:absolute;top:16px;left:16px;z-index:2;",
-      "background:rgba(0,0,0,.5);padding:4px 10px;border-radius:12px;font-size:12px;}",
-      /* lightbox info panel */
-      "." + NS + "-lb-info{flex:0 0 auto;max-height:32vh;overflow:auto;",
-      "background:rgba(16,16,16,.94);border-top:1px solid #333;padding:10px 16px 14px;",
-      "display:flex;flex-direction:column;gap:6px;}",
-      "." + NS + "-lb-info.-hidden{display:none;}",
-      "." + NS + "-lb-info ." + NS + "-author{font-weight:bold;color:#e85555;font-size:14px;}",
-      "." + NS + "-lb-info ." + NS + "-ts{font-size:11px;color:#888;}",
-      "." + NS + "-lb-cap{color:#ccc;white-space:pre-wrap;overflow-wrap:anywhere;}",
-      "." + NS + "-lb-exif{color:#999;font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;",
-      "white-space:pre-wrap;overflow-wrap:anywhere;}",
-      "." + NS + "-lb-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:2px;}",
-      "." + NS + "-lb-links a{color:#e06060;text-decoration:none;font-size:12px;}",
-      "." + NS + "-lb-links a:hover{text-decoration:underline;}",
-      /* source post modal */
-      "dialog." + NS + "-post-modal{padding:20px;border:1px solid #ddd;border-radius:8px;",
-      "background:#fff;color:#444;max-width:820px;width:90vw;max-height:90vh;overflow:auto;",
-      "font:13px/1.45 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;overscroll-behavior:none;}",
-      "dialog." + NS + "-post-modal::backdrop{background:rgba(0,0,0,.5);}",
-      "dialog." + NS + "-post-modal:not([open]){display:none;}",
-      "." + NS + "-post-close{position:absolute;top:10px;right:10px;width:32px;height:32px;",
-      "font-size:18px;background:#f3f3f3;color:#444;border:1px solid #ccc;border-radius:4px;cursor:pointer;",
-      "display:flex;align-items:center;justify-content:center;z-index:2;}",
-      "." + NS + "-post-close:hover{background:#e8e8e8;}",
-      "." + NS + "-post-close:focus-visible{outline:2px solid #a90000;}",
-      "." + NS + "-post-header{margin-bottom:16px;padding-right:32px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}",
-      "." + NS + "-post-header ." + NS + "-author{font-size:15px;font-weight:bold;color:#cc0000;}",
-      "." + NS + "-post-header ." + NS + "-ts{font-size:12px;color:#999;}",
-      "." + NS + "-post-content{line-height:1.5;overflow-wrap:anywhere;}",
-      "." + NS + "-post-content img{max-width:100%;height:auto;object-fit:contain;}",
-      "." + NS + "-post-content a{color:#a90000;}",
-      /* help modal */
-      "dialog." + NS + "-help{padding:20px;border:1px solid #ddd;border-radius:8px;",
-      "background:#fff;color:#444;max-width:600px;width:90vw;max-height:90vh;overflow:auto;",
-      "font:13px/1.5 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;}",
-      "dialog." + NS + "-help::backdrop{background:rgba(0,0,0,.5);}",
-      "dialog." + NS + "-help:not([open]){display:none;}",
-      "." + NS + "-help-title{margin:0 0 12px;padding-right:32px;font-size:18px;color:#cc0000;}",
-      "." + NS + "-help-close{position:absolute;top:10px;right:10px;width:32px;height:32px;font-size:18px;",
-      "background:#f3f3f3;color:#444;border:1px solid #ccc;border-radius:4px;cursor:pointer;",
-      "display:flex;align-items:center;justify-content:center;z-index:2;}",
-      "." + NS + "-help-close:hover{background:#e8e8e8;}",
-      "." + NS + "-help-close:focus-visible{outline:2px solid #a90000;}",
-      "." + NS + "-help-section{margin:0 0 16px;}",
-      "." + NS + "-help-section h3{margin:0 0 6px;font-size:14px;color:#cc0000;}",
-      "." + NS + "-help-list{margin:0;padding:0;list-style:none;display:grid;",
-      "grid-template-columns:max-content 1fr;gap:4px 16px;}",
-      "." + NS + "-help-list dt{font-family:ui-monospace,Menlo,Consolas,monospace;",
-      "color:#a90000;white-space:nowrap;}",
-      "." + NS + "-help-list dd{margin:0;color:#666;}",
-      "." + NS + "-help-note{margin:8px 0 0;color:#999;font-size:12px;}",
-      "." + NS + "-noscroll{overflow:hidden !important;}",
-      "@media (prefers-reduced-motion: reduce){",
-      "." + NS + "-lb-spin{animation:none;}",
-      "." + NS + "-card:hover{box-shadow:none;}",
-      "." + NS + "-thumbbtn{cursor:pointer;}}",
-    ].join("");
+    return `.${NS}-bar{position:sticky;top:0;z-index:2147483000;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#f3f3f3;color:#444;border-bottom:1px solid #ddd;font:13px/1.4 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;}
+  .${NS}-bar *{box-sizing:border-box;}
+  .${NS}-seg{display:inline-flex;border:1px solid #ccc;border-radius:4px;overflow:hidden;}
+  .${NS}-seg button{background:#fff;color:#666;border:0;padding:5px 12px;cursor:pointer;font:inherit;transition:background .15s,color .15s;}
+  .${NS}-seg button+button{border-left:1px solid #ccc;}
+  .${NS}-seg button:hover{background:#e8e8e8;}
+  .${NS}-seg button[aria-pressed=\"true\"]{background:#a90000;color:#fff;font-weight:bold;}
+  .${NS}-btn{background:#fff;color:#666;border:1px solid #ccc;border-radius:4px;padding:5px 10px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block;transition:background .15s,color .15s;}
+  .${NS}-btn[aria-pressed=\"true\"]{background:#a90000;color:#fff;font-weight:bold;}
+  .${NS}-btn:disabled{opacity:.4;cursor:default;}
+  .${NS}-bar a.${NS}-btn:hover,.${NS}-bar button:hover:not(:disabled){background:#e8e8e8;}
+  .${NS}-bar :focus-visible{outline:2px solid #a90000;outline-offset:2px;}
+  .${NS}-pageinfo{opacity:.8;}
+  .${NS}-jump{width:60px;padding:4px;border:1px solid #848484;border-radius:2px;background:#fff;color:#444;font:inherit;}
+  .${NS}-spacer{flex:1 1 auto;}
+  .${NS}-note{opacity:.65;font-size:12px;}
+  .${NS}-load-status{flex:1 1 100%;min-height:1.4em;color:#666;}
+  .${NS}-summary{padding:8px 16px;background:#f3f3f3;color:#444;font:13px/1.5 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;border-bottom:1px solid #ddd;display:flex;gap:16px;flex-wrap:wrap;}
+  .${NS}-summary strong{color:#a90000;font-weight:bold;}
+  @media (max-width:700px){.${NS}-bar{align-items:stretch;}
+  .${NS}-spacer{display:none;}.${NS}-pageinfo{flex:1 1 100%;}
+  .${NS}-seg,.${NS}-seg button,.${NS}-btn{min-height:40px;}
+  .${NS}-jump{width:72px;min-height:40px;}
+  .${NS}-grid{column-count:2;}
+  .${NS}-bar button,.${NS}-bar a.${NS}-btn{font-size:13px;}
+  label.${NS}-btn{user-select:none;}
+}
+  @media (min-width:701px) and (max-width:1100px){.${NS}-grid{column-count:3;}
+}
+  html.${NS}-view-gallery .chhg-native-hidden{display:none !important;}
+  .${NS}-gallery-root{display:none;}
+  html.${NS}-view-gallery .${NS}-gallery-root{display:block;}
+  .${NS}-grid{padding:16px;background:#f8f8f8;column-count:4;column-gap:16px;}
+  .${NS}-card{display:inline-block;width:100%;vertical-align:top;background:#fff;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;color:#444;font:13px/1.4 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;margin-bottom:16px;page-break-inside:avoid;break-inside:avoid;transition:box-shadow .2s;}
+  .${NS}-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.1);}
+  .${NS}-thumbwrap{position:relative;background:#f0f0f0;line-height:0;}
+  .${NS}-thumb{display:block;width:100%;height:auto;object-fit:contain;background:#f0f0f0;}
+  .${NS}-thumb.${NS}-broken{min-height:120px;}
+  .${NS}-broken-label{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#999;font-size:12px;text-align:center;padding:8px;}
+  .${NS}-thumb.${NS}-broken + .${NS}-broken-label{display:flex;}
+  .${NS}-meta{padding:8px 10px;display:flex;flex-direction:column;gap:4px;}
+  .${NS}-author{font-weight:bold;color:#cc0000;}
+  .${NS}-ts{font-size:11px;color:#999;}
+  .${NS}-exif{font-size:11px;color:#888;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .${NS}-cardlinks{margin-top:auto;padding:8px 10px;display:flex;gap:12px;border-top:1px solid #eee;}
+  .${NS}-cardlinks a{color:#a90000;text-decoration:none;font-size:12px;}
+  .${NS}-cardlinks a:hover{text-decoration:underline;color:#cc0000;}
+  .${NS}-empty{padding:32px 16px;color:#999;background:#f8f8f8;text-align:center;}
+  html.${NS}-declutter .${NS}-declutter-hidden{display:none !important;}
+  .${NS}-thumbbtn{display:block;width:100%;padding:0;margin:0;border:0;background:#f0f0f0;cursor:zoom-in;line-height:0;}
+  .${NS}-thumbbtn:focus-visible{outline:2px solid #a90000;outline-offset:-2px;}
+  dialog.${NS}-lightbox{padding:0;border:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh;color:#eee;font:13px/1.45 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;overflow:hidden;}
+  dialog.${NS}-lightbox::backdrop{background:rgba(0,0,0,.85);}
+  dialog.${NS}-lightbox:not([open]){display:none;}
+  .${NS}-lb-body{position:fixed;inset:0;display:flex;flex-direction:column;}
+  .${NS}-lb-stage{position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0;padding:56px 64px 8px;background:#000;}
+  .${NS}-lb-img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;background:#000;}
+  .${NS}-lb-img.${NS}-broken{display:none;}
+  .${NS}-lb-brokenmsg{display:none;color:#bbb;text-align:center;}
+  .${NS}-lb-stage.${NS}-broken .${NS}-lb-brokenmsg{display:block;}
+  .${NS}-lb-spin{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;border:3px solid #555;border-top-color:#a90000;animation:${NS}-spin 1s linear infinite;}
+  .${NS}-lb-stage.${NS}-loaded .${NS}-lb-spin,.${NS}-lb-stage.${NS}-broken .${NS}-lb-spin{display:none;}
+  @keyframes ${NS}-spin{to{transform:translate(-50%,-50%) rotate(360deg);}
+}
+  .${NS}-lb-btn{position:absolute;z-index:2;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:6px;cursor:pointer;font:inherit;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;}
+  .${NS}-lb-btn:hover:not(:disabled){background:rgba(0,0,0,.75);}
+  .${NS}-lb-btn:disabled{opacity:.3;cursor:default;}
+  .${NS}-lb-btn:focus-visible{outline:2px solid #a90000;outline-offset:2px;}
+  .${NS}-lb-close{top:10px;right:12px;width:40px;height:40px;font-size:22px;}
+  .${NS}-lb-info-toggle{top:10px;right:60px;width:40px;height:40px;font-size:16px;}
+  .${NS}-lb-nav{top:50%;transform:translateY(-50%);width:48px;height:64px;font-size:28px;}
+  .${NS}-lb-prev{left:10px;}
+  .${NS}-lb-next{right:10px;}
+  .${NS}-lb-counter{position:absolute;top:16px;left:16px;z-index:2;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:12px;font-size:12px;}
+  .${NS}-lb-info{flex:0 0 auto;max-height:32vh;overflow:auto;background:rgba(16,16,16,.94);border-top:1px solid #333;padding:10px 16px 14px;display:flex;flex-direction:column;gap:6px;}
+  .${NS}-lb-info.-hidden{display:none;}
+  .${NS}-lb-info .${NS}-author{font-weight:bold;color:#e85555;font-size:14px;}
+  .${NS}-lb-info .${NS}-ts{font-size:11px;color:#888;}
+  .${NS}-lb-cap{color:#ccc;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .${NS}-lb-exif{color:#999;font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .${NS}-lb-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:2px;}
+  .${NS}-lb-links a{color:#e06060;text-decoration:none;font-size:12px;}
+  .${NS}-lb-links a:hover{text-decoration:underline;}
+  dialog.${NS}-post-modal{padding:20px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#444;max-width:820px;width:90vw;max-height:90vh;overflow:auto;font:13px/1.45 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;overscroll-behavior:none;}
+  dialog.${NS}-post-modal::backdrop{background:rgba(0,0,0,.5);}
+  dialog.${NS}-post-modal:not([open]){display:none;}
+  .${NS}-post-close{position:absolute;top:10px;right:10px;width:32px;height:32px;font-size:18px;background:#f3f3f3;color:#444;border:1px solid #ccc;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;}
+  .${NS}-post-close:hover{background:#e8e8e8;}
+  .${NS}-post-close:focus-visible{outline:2px solid #a90000;}
+  .${NS}-post-header{margin-bottom:16px;padding-right:32px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  .${NS}-post-header .${NS}-author{font-size:15px;font-weight:bold;color:#cc0000;}
+  .${NS}-post-header .${NS}-ts{font-size:12px;color:#999;}
+  .${NS}-post-content{line-height:1.5;overflow-wrap:anywhere;}
+  .${NS}-post-content img{max-width:100%;height:auto;object-fit:contain;}
+  .${NS}-post-content a{color:#a90000;}
+  dialog.${NS}-help{padding:20px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#444;max-width:600px;width:90vw;max-height:90vh;overflow:auto;font:13px/1.5 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;}
+  dialog.${NS}-help::backdrop{background:rgba(0,0,0,.5);}
+  dialog.${NS}-help:not([open]){display:none;}
+  .${NS}-help-title{margin:0 0 12px;padding-right:32px;font-size:18px;color:#cc0000;}
+  .${NS}-help-close{position:absolute;top:10px;right:10px;width:32px;height:32px;font-size:18px;background:#f3f3f3;color:#444;border:1px solid #ccc;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;}
+  .${NS}-help-close:hover{background:#e8e8e8;}
+  .${NS}-help-close:focus-visible{outline:2px solid #a90000;}
+  .${NS}-help-section{margin:0 0 16px;}
+  .${NS}-help-section h3{margin:0 0 6px;font-size:14px;color:#cc0000;}
+  .${NS}-help-list{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;}
+  .${NS}-help-list dt{font-family:ui-monospace,Menlo,Consolas,monospace;color:#a90000;white-space:nowrap;}
+  .${NS}-help-list dd{margin:0;color:#666;}
+  .${NS}-help-note{margin:8px 0 0;color:#999;font-size:12px;}
+  .${NS}-noscroll{overflow:hidden !important;}
+  @media (prefers-reduced-motion: reduce){.${NS}-lb-spin{animation:none;}
+  .${NS}-card:hover{box-shadow:none;}
+  .${NS}-thumbbtn{cursor:pointer;}
+}`;
   }
   function injectStyles() {
     if (document.getElementById(NS + "-style")) return;
