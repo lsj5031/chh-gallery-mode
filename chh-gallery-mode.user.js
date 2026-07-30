@@ -903,7 +903,7 @@
       infoEl;
     let current = -1;
     let lastFocused = null;
-    let infoVisible = true;
+    let infoVisible = false;
     const locker = createScrollLocker();
     let loadToken = 0;
     function build() {
@@ -1154,9 +1154,9 @@
             : null;
       locker.lock();
       show(index);
-      infoVisible = true;
-      infoEl.classList.remove("-hidden");
-      infoToggleBtn.setAttribute("aria-pressed", "true");
+      infoVisible = false;
+      infoEl.classList.add("-hidden");
+      infoToggleBtn.setAttribute("aria-pressed", "false");
       if (typeof dialog.showModal === "function") {
         if (!dialog.open) dialog.showModal();
       } else {
