@@ -815,14 +815,51 @@
   var FOCUSABLE =
     "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled])," +
     " textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"])";
+
+  // --- Shared dialog helpers ---
+  function trapTab(dialog, e) {
+    var nodes = Array.prototype.filter.call(
+      dialog.querySelectorAll(FOCUSABLE),
+      function (n) { return !n.disabled && n.offsetParent !== null && n.getAttribute("aria-hidden") !== "true"; });
+    if (!nodes.length) return;
+    var first = nodes[0];
+    var last = nodes[nodes.length - 1];
+    var active = document.activeElement;
+    if (e.shiftKey) {
+      if (active === first || !dialog.contains(active)) { e.preventDefault(); last.focus(); }
+    } else if (active === last || !dialog.contains(active)) {
+      e.preventDefault(); first.focus();
+    }
+  }
+  function createScrollLocker() {
+    var wasLocked = false;
+    var savedX = 0;
+    var savedY = 0;
+    return {
+      isLocked: function () { return document.documentElement.classList.contains(NS + "-noscroll"); },
+      lock: function () {
+        wasLocked = this.isLocked();
+        if (!wasLocked) {
+          savedX = window.scrollX || window.pageXOffset || document.documentElement.scrollLeft || 0;
+          savedY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+          document.documentElement.classList.add(NS + "-noscroll");
+          document.body.classList.add(NS + "-noscroll");
+        }
+      },
+      unlock: function () {
+        document.documentElement.classList.remove(NS + "-noscroll");
+        document.body.classList.remove(NS + "-noscroll");
+        if (!wasLocked) window.scrollTo(savedX, savedY);
+      },
+    };
+  }
   function createLightbox(items, onOpenPost) {
     var dialog, stage, imgEl, counterEl, prevBtn, nextBtn, closeBtn, infoToggleBtn,
       authorEl, tsEl, exifEl, capEl, postLink, origLink, infoEl;
     var current = -1;
     var lastFocused = null;
     var infoVisible = true;
-    var scrollX = 0;
-    var scrollY = 0;
+    var locker = createScrollLocker();
     var loadToken = 0;
     function build() {
       dialog = el("dialog", NS + "-lightbox", { "aria-label": "Image viewer" });
@@ -903,7 +940,7 @@
       dialog.addEventListener("keydown", onKeydown);
       dialog.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
       dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
-      dialog.addEventListener("close", function () { unlockScroll(); });
+      dialog.addEventListener("close", function () { locker.unlock(); });
       document.body.appendChild(dialog);
     }
     function preload(index) {
@@ -973,39 +1010,12 @@
       if (e.key === "ArrowLeft") { e.preventDefault(); if (current > 0) show(current - 1); return; }
       if (e.key === "ArrowRight") { e.preventDefault(); if (current < items.length - 1) show(current + 1); return; }
       if (e.key === "i" || e.key === "I") { e.preventDefault(); toggleInfo(); return; }
-      if (e.key === "Tab") trapTab(e);
-    }
-    function trapTab(e) {
-      var nodes = Array.prototype.filter.call(
-        dialog.querySelectorAll(FOCUSABLE),
-        function (n) {
-          return !n.disabled && n.offsetParent !== null && n.getAttribute("aria-hidden") !== "true";
-        });
-      if (!nodes.length) return;
-      var first = nodes[0];
-      var last = nodes[nodes.length - 1];
-      var active = document.activeElement;
-      if (e.shiftKey) {
-        if (active === first || !dialog.contains(active)) { e.preventDefault(); last.focus(); }
-      } else if (active === last || !dialog.contains(active)) {
-        e.preventDefault(); first.focus();
-      }
+      if (e.key === "Tab") trapTab(dialog, e);
     }
     function toggleInfo() {
       infoVisible = !infoVisible;
       infoEl.classList.toggle("-hidden", !infoVisible);
       infoToggleBtn.setAttribute("aria-pressed", String(infoVisible));
-    }
-    function lockScroll() {
-      scrollX = window.scrollX || window.pageXOffset || document.documentElement.scrollLeft || 0;
-      scrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
-      document.documentElement.classList.add(NS + "-noscroll");
-      document.body.classList.add(NS + "-noscroll");
-    }
-    function unlockScroll() {
-      document.documentElement.classList.remove(NS + "-noscroll");
-      document.body.classList.remove(NS + "-noscroll");
-      window.scrollTo(scrollX, scrollY);
     }
     function refreshItems() {
       var isOpen = dialog && (dialog.open || dialog.hasAttribute("open"));
@@ -1025,7 +1035,7 @@
       if (!dialog) build();
       lastFocused = (trigger && trigger.focus) ? trigger :
         (document.activeElement && document.activeElement.focus) ? document.activeElement : null;
-      lockScroll();
+      locker.lock();
       show(index);
       infoVisible = true;
       infoEl.classList.remove("-hidden");
@@ -1045,7 +1055,7 @@
       else dialog.removeAttribute("open");
       loadToken++;
       imgEl.removeAttribute("src");
-      unlockScroll();
+      locker.unlock();
       if (lastFocused && document.contains(lastFocused)) lastFocused.focus();
       lastFocused = null;
     }
@@ -1057,9 +1067,7 @@
   // ---------------------------------------------------------------------------
   function createPostModal() {
     var dialog, closeBtn, authorEl, tsEl, exifEl, contentEl;
-    var scrollX = 0;
-    var scrollY = 0;
-    var prevScrollLocked = false;
+    var locker = createScrollLocker();
     var lastFocused = null;
     function build() {
       dialog = el("dialog", NS + "-post-modal", { "aria-label": "Source post" });
@@ -1085,28 +1093,14 @@
       document.body.appendChild(dialog);
       dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
       dialog.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
-      dialog.addEventListener("keydown", function (e) { if (e.key === "Tab") trapTab(e); });
-    }
-    function trapTab(e) {
-      var nodes = Array.prototype.filter.call(
-        dialog.querySelectorAll(FOCUSABLE),
-        function (n) { return !n.disabled && n.offsetParent !== null && n.getAttribute("aria-hidden") !== "true"; });
-      if (!nodes.length) return;
-      var first = nodes[0];
-      var last = nodes[nodes.length - 1];
-      var active = document.activeElement;
-      if (e.shiftKey) {
-        if (active === first || !dialog.contains(active)) { e.preventDefault(); last.focus(); }
-      } else if (active === last || !dialog.contains(active)) { e.preventDefault(); first.focus(); }
+      dialog.addEventListener("keydown", function (e) { if (e.key === "Tab") trapTab(dialog, e); });
     }
     function close() {
       if (!dialog) return;
       if (typeof dialog.close === "function" && dialog.open) dialog.close();
       else dialog.removeAttribute("open");
       if (!document.querySelector("dialog." + NS + "-lightbox[open]")) {
-        document.documentElement.classList.remove(NS + "-noscroll");
-        document.body.classList.remove(NS + "-noscroll");
-        if (!prevScrollLocked) window.scrollTo(scrollX, scrollY);
+        locker.unlock();
       }
       if (lastFocused && document.contains(lastFocused)) lastFocused.focus();
       lastFocused = null;
@@ -1114,13 +1108,7 @@
     function open(post) {
       if (!dialog) build();
       lastFocused = (document.activeElement && document.activeElement.focus) ? document.activeElement : null;
-      prevScrollLocked = document.documentElement.classList.contains(NS + "-noscroll");
-      if (!prevScrollLocked) {
-        scrollX = window.scrollX || window.pageXOffset || document.documentElement.scrollLeft || 0;
-        scrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
-        document.documentElement.classList.add(NS + "-noscroll");
-        document.body.classList.add(NS + "-noscroll");
-      }
+      locker.lock();
       authorEl.textContent = post.author || "Unknown";
       tsEl.textContent = post.timestampText || "";
       exifEl.textContent = post.exifText || "";
@@ -1205,20 +1193,8 @@
       dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
       dialog.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
       dialog.addEventListener("keydown", function (e) {
-        if (e.key === "Tab") trapTab(e);
+        if (e.key === "Tab") trapTab(dialog, e);
       });
-    }
-    function trapTab(e) {
-      var nodes = Array.prototype.filter.call(
-        dialog.querySelectorAll(FOCUSABLE),
-        function (n) { return !n.disabled && n.offsetParent !== null && n.getAttribute("aria-hidden") !== "true"; });
-      if (!nodes.length) return;
-      var first = nodes[0];
-      var last = nodes[nodes.length - 1];
-      var active = document.activeElement;
-      if (e.shiftKey) {
-        if (active === first || !dialog.contains(active)) { e.preventDefault(); last.focus(); }
-      } else if (active === last || !dialog.contains(active)) { e.preventDefault(); first.focus(); }
     }
     function close() {
       if (!dialog) return;
