@@ -102,7 +102,6 @@
   const TEMPLATE_MARKER = "/template/";
   const ATTACH_HREF_TOKEN = "mod=attachment";
   const DEBUG = false;
-  const AUTO_PAGE_LIMIT = 10;
   const PATHNAME_REWRITE_RE = /^thread-(\d+)(?:-\d+-\d+)?\.html$/;
   const PATHNAME_LEGACY_RE = /^forum\.php$/;
   const QUERY_REWRITE_RE = /(^|[?;&])mod=viewthread(&|$)/;
@@ -204,8 +203,7 @@
       // Chiphell CDN: static.chiphell.com/forum/... serves full-size attachments.
       if (parsed.hostname === "static.chiphell.com" && path.indexOf("/forum/") === 0) return true;
       // Chiphell CDN mirror under the same path is treated identically.
-      return parsed.pathname === "/data/attachment/forum/" ||
-        parsed.pathname === "/forum.php";
+      return parsed.pathname === "/data/attachment/forum/" || parsed.pathname === "/forum.php";
     } catch (e) {
       return false;
     }
@@ -373,11 +371,13 @@
       img.remove();
     });
     // Remove signature dividers and post-edit footers.
-    clone.querySelectorAll(
-      ".sign, .signature, .posthumans, .pst, .manage, .modact .cl, [class*='sign_']"
-    ).forEach(function (el) {
-      el.remove();
-    });
+    clone
+      .querySelectorAll(
+        ".sign, .signature, .posthumans, .pst, .manage, .modact .cl, [class*='sign_']"
+      )
+      .forEach(function (el) {
+        el.remove();
+      });
     // Edit reason fields such as "编辑 by shiori_2003" can confuse captions.
     clone.querySelectorAll(".editinfo, .edited, .editreason").forEach(function (el) {
       el.remove();
@@ -454,8 +454,13 @@
     const postId = entry.postId;
     const body = findMessageBody(postEl);
     const posterEl = findAuthorName(postEl);
-    const authorName = posterEl ? normalizeWhitespace(posterEl.textContent) || "Unknown" : "Unknown";
-    const authorUrl = posterEl && posterEl.tagName === "A" ? resolveUrl(posterEl.getAttribute("href"), pageUrl) : null;
+    const authorName = posterEl
+      ? normalizeWhitespace(posterEl.textContent) || "Unknown"
+      : "Unknown";
+    const authorUrl =
+      posterEl && posterEl.tagName === "A"
+        ? resolveUrl(posterEl.getAttribute("href"), pageUrl)
+        : null;
     const tsText = parseTimestamp(postEl);
     const extras = parseContentExtras(body);
     const stableId = postId || pageUrl + "#idx" + fallbackIndex;
@@ -558,7 +563,9 @@
       "Parsed",
       posts.length,
       "posts with images,",
-      posts.reduce(function (a, p) { return a + p.images.length; }, 0),
+      posts.reduce(function (a, p) {
+        return a + p.images.length;
+      }, 0),
       "total images."
     );
     return {
@@ -729,18 +736,22 @@
       "aria-label": "View image " + (index + 1) + " by " + post.author,
     });
     if (typeof onOpen === "function") {
-      trigger.addEventListener("click", function () { onOpen(index, trigger); });
+      trigger.addEventListener("click", function () {
+        onOpen(index, trigger);
+      });
     }
     const img = el("img", NS + "-thumb");
     img.loading = "lazy";
     img.decoding = "async";
-    img.alt = image.alt || (post.author + " \u7167\u7247");
+    img.alt = image.alt || post.author + " \u7167\u7247";
     if (image.width && image.height) {
       img.width = image.width;
       img.height = image.height;
     }
     img.src = image.fullUrl || image.thumbnailUrl;
-    img.addEventListener("error", function () { img.classList.add(NS + "-broken"); });
+    img.addEventListener("error", function () {
+      img.classList.add(NS + "-broken");
+    });
     const broken = el("div", NS + "-broken-label");
     broken.textContent = "\u56fe\u7247\u52a0\u8f7d\u5931\u8d25";
     trigger.appendChild(img);
@@ -788,7 +799,8 @@
   function createGallery(root, items, onOpen, onOpenPost) {
     root.textContent = "";
     const empty = el("div", NS + "-empty");
-    empty.textContent = "\u672c\u9875\u672a\u53d1\u73b0\u53ef\u4ee5\u6d4f\u89c8\u7684\u56fe\u7247\u3002\u5207\u6362\u56de\u539f\u59cb\u8bba\u575b\u67e5\u770b\u3002";
+    empty.textContent =
+      "\u672c\u9875\u672a\u53d1\u73b0\u53ef\u4ee5\u6d4f\u89c8\u7684\u56fe\u7247\u3002\u5207\u6362\u56de\u539f\u59cb\u8bba\u575b\u67e5\u770b\u3002";
     empty.style.display = items.length ? "none" : "";
     root.appendChild(empty);
     const grid = el("div", NS + "-grid");
@@ -814,21 +826,25 @@
   // ---------------------------------------------------------------------------
   const FOCUSABLE =
     "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled])," +
-    " textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"])";
+    ' textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
   // --- Shared dialog helpers ---
   function trapTab(dialog, e) {
-    const nodes = Array.prototype.filter.call(
-      dialog.querySelectorAll(FOCUSABLE),
-      function (n) { return !n.disabled && n.offsetParent !== null && n.getAttribute("aria-hidden") !== "true"; });
+    const nodes = Array.prototype.filter.call(dialog.querySelectorAll(FOCUSABLE), function (n) {
+      return !n.disabled && n.offsetParent !== null && n.getAttribute("aria-hidden") !== "true";
+    });
     if (!nodes.length) return;
     const first = nodes[0];
     const last = nodes[nodes.length - 1];
     const active = document.activeElement;
     if (e.shiftKey) {
-      if (active === first || !dialog.contains(active)) { e.preventDefault(); last.focus(); }
+      if (active === first || !dialog.contains(active)) {
+        e.preventDefault();
+        last.focus();
+      }
     } else if (active === last || !dialog.contains(active)) {
-      e.preventDefault(); first.focus();
+      e.preventDefault();
+      first.focus();
     }
   }
   function createScrollLocker() {
@@ -836,7 +852,9 @@
     let savedX = 0;
     let savedY = 0;
     return {
-      isLocked: function () { return document.documentElement.classList.contains(NS + "-noscroll"); },
+      isLocked: function () {
+        return document.documentElement.classList.contains(NS + "-noscroll");
+      },
       lock: function () {
         wasLocked = this.isLocked();
         if (!wasLocked) {
@@ -854,7 +872,21 @@
     };
   }
   function createLightbox(items, onOpenPost) {
-    let dialog, stage, imgEl, counterEl, prevBtn, nextBtn, closeBtn, infoToggleBtn, authorEl, tsEl, exifEl, capEl, postLink, origLink, infoEl;
+    let dialog,
+      stage,
+      imgEl,
+      counterEl,
+      prevBtn,
+      nextBtn,
+      closeBtn,
+      infoToggleBtn,
+      authorEl,
+      tsEl,
+      exifEl,
+      capEl,
+      postLink,
+      origLink,
+      infoEl;
     let current = -1;
     let lastFocused = null;
     let infoVisible = true;
@@ -862,30 +894,77 @@
     let loadToken = 0;
     function build() {
       const wrap = document.createElement("div");
-      wrap.innerHTML = '<dialog class="' + NS + '-lightbox" aria-label="Image viewer">' +
-        '<div class="' + NS + '-lb-body">' +
-          '<div class="' + NS + '-lb-counter" aria-hidden="true"></div>' +
-          '<button type="button" class="' + NS + '-lb-btn ' + NS + '-lb-close" aria-label="Close image viewer">\u2715</button>' +
-          '<button type="button" class="' + NS + '-lb-btn ' + NS + '-lb-info-toggle" aria-label="Toggle info panel" aria-pressed="true">\u2139</button>' +
-          '<div class="' + NS + '-lb-stage">' +
-            '<button type="button" class="' + NS + '-lb-btn ' + NS + '-lb-nav ' + NS + '-lb-prev" aria-label="Previous image">\u2039</button>' +
-            '<div class="' + NS + '-lb-spin" aria-hidden="true"></div>' +
-            '<img class="' + NS + '-lb-img" decoding="async">' +
-            '<div class="' + NS + '-lb-brokenmsg">\u56fe\u7247\u52a0\u8f7d\u5931\u8d25\u3002\u53ef\u70b9\u51fb\u300c\u539f\u56fe\u300d\u6253\u5f00\u6216\u4f7f\u7528\u7bad\u5934\u7ee7\u7eed\u67e5\u770b\u3002</div>' +
-            '<button type="button" class="' + NS + '-lb-btn ' + NS + '-lb-nav ' + NS + '-lb-next" aria-label="Next image">\u203a</button>' +
-          '</div>' +
-          '<div class="' + NS + '-lb-info" aria-live="polite" aria-atomic="true">' +
-            '<div class="' + NS + '-author"></div>' +
-            '<div class="' + NS + '-ts"></div>' +
-            '<div class="' + NS + '-lb-exif"></div>' +
-            '<div class="' + NS + '-lb-cap"></div>' +
-            '<div class="' + NS + '-lb-links">' +
-              '<a href="#">\u6e90\u5e16\u5b50</a>' +
-              '<a target="_blank" rel="noopener">\u539f\u56fe</a>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-      '</dialog>';
+      wrap.innerHTML =
+        '<dialog class="' +
+        NS +
+        '-lightbox" aria-label="Image viewer">' +
+        '<div class="' +
+        NS +
+        '-lb-body">' +
+        '<div class="' +
+        NS +
+        '-lb-counter" aria-hidden="true"></div>' +
+        '<button type="button" class="' +
+        NS +
+        "-lb-btn " +
+        NS +
+        '-lb-close" aria-label="Close image viewer">\u2715</button>' +
+        '<button type="button" class="' +
+        NS +
+        "-lb-btn " +
+        NS +
+        '-lb-info-toggle" aria-label="Toggle info panel" aria-pressed="true">\u2139</button>' +
+        '<div class="' +
+        NS +
+        '-lb-stage">' +
+        '<button type="button" class="' +
+        NS +
+        "-lb-btn " +
+        NS +
+        "-lb-nav " +
+        NS +
+        '-lb-prev" aria-label="Previous image">\u2039</button>' +
+        '<div class="' +
+        NS +
+        '-lb-spin" aria-hidden="true"></div>' +
+        '<img class="' +
+        NS +
+        '-lb-img" decoding="async">' +
+        '<div class="' +
+        NS +
+        '-lb-brokenmsg">\u56fe\u7247\u52a0\u8f7d\u5931\u8d25\u3002\u53ef\u70b9\u51fb\u300c\u539f\u56fe\u300d\u6253\u5f00\u6216\u4f7f\u7528\u7bad\u5934\u7ee7\u7eed\u67e5\u770b\u3002</div>' +
+        '<button type="button" class="' +
+        NS +
+        "-lb-btn " +
+        NS +
+        "-lb-nav " +
+        NS +
+        '-lb-next" aria-label="Next image">\u203a</button>' +
+        "</div>" +
+        '<div class="' +
+        NS +
+        '-lb-info" aria-live="polite" aria-atomic="true">' +
+        '<div class="' +
+        NS +
+        '-author"></div>' +
+        '<div class="' +
+        NS +
+        '-ts"></div>' +
+        '<div class="' +
+        NS +
+        '-lb-exif"></div>' +
+        '<div class="' +
+        NS +
+        '-lb-cap"></div>' +
+        '<div class="' +
+        NS +
+        '-lb-links">' +
+        '<a href="#">\u6e90\u5e16\u5b50</a>' +
+        '<a target="_blank" rel="noopener">\u539f\u56fe</a>' +
+        "</div>" +
+        "</div>" +
+        "</div>" +
+        "</dialog>";
       dialog = wrap.firstChild;
       counterEl = dialog.querySelector("." + NS + "-lb-counter");
       closeBtn = dialog.querySelector("." + NS + "-lb-close");
@@ -903,8 +982,12 @@
       origLink = infoEl.querySelector("a:last-of-type");
       closeBtn.addEventListener("click", close);
       infoToggleBtn.addEventListener("click", toggleInfo);
-      prevBtn.addEventListener("click", function () { show(current - 1); });
-      nextBtn.addEventListener("click", function () { show(current + 1); });
+      prevBtn.addEventListener("click", function () {
+        show(current - 1);
+      });
+      nextBtn.addEventListener("click", function () {
+        show(current + 1);
+      });
       if (typeof onOpenPost === "function") {
         postLink.addEventListener("click", function (e) {
           if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -913,11 +996,19 @@
         });
       }
       dialog.addEventListener("keydown", onKeydown);
-      dialog.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
-      dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
-      dialog.addEventListener("close", function () { locker.unlock(); });
+      dialog.addEventListener("cancel", function (e) {
+        e.preventDefault();
+        close();
+      });
+      dialog.addEventListener("click", function (e) {
+        if (e.target === dialog) close();
+      });
+      dialog.addEventListener("close", function () {
+        locker.unlock();
+      });
       document.body.appendChild(dialog);
-    }    function preload(index) {
+    }
+    function preload(index) {
       if (index < 0 || index >= items.length) return;
       const it = items[index];
       const url = (it.image && (it.image.fullUrl || it.image.thumbnailUrl)) || "";
@@ -937,7 +1028,7 @@
       const nextImg = document.createElement("img");
       nextImg.className = NS + "-lb-img";
       nextImg.decoding = "async";
-      nextImg.alt = image.alt || (post.author + " photo");
+      nextImg.alt = image.alt || post.author + " photo";
       const fullUrl = image.fullUrl || image.thumbnailUrl;
       nextImg.addEventListener("load", function () {
         if (token !== loadToken) return;
@@ -956,20 +1047,37 @@
       }
       counterEl.textContent = index + 1 + " / " + items.length;
       authorEl.textContent = post.author;
-      if (post.timestampText) { tsEl.textContent = post.timestampText; tsEl.style.display = ""; }
-      else { tsEl.style.display = "none"; }
-      if (post.exifText) { exifEl.textContent = post.exifText; exifEl.style.display = ""; }
-      else { exifEl.style.display = "none"; }
-      if (post.captionText) { capEl.textContent = post.captionText; capEl.style.display = ""; }
-      else { capEl.style.display = "none"; }
-      if (post.postUrl) { postLink.href = post.postUrl; postLink.style.display = ""; }
-      else { postLink.style.display = "none"; }
+      if (post.timestampText) {
+        tsEl.textContent = post.timestampText;
+        tsEl.style.display = "";
+      } else {
+        tsEl.style.display = "none";
+      }
+      if (post.exifText) {
+        exifEl.textContent = post.exifText;
+        exifEl.style.display = "";
+      } else {
+        exifEl.style.display = "none";
+      }
+      if (post.captionText) {
+        capEl.textContent = post.captionText;
+        capEl.style.display = "";
+      } else {
+        capEl.style.display = "none";
+      }
+      if (post.postUrl) {
+        postLink.href = post.postUrl;
+        postLink.style.display = "";
+      } else {
+        postLink.style.display = "none";
+      }
       origLink.href = fullUrl;
       prevBtn.disabled = index <= 0;
       nextBtn.disabled = index >= items.length - 1;
       function preloadNeighbors() {
         if (token !== loadToken) return;
-        preload(index + 1); preload(index - 1);
+        preload(index + 1);
+        preload(index - 1);
       }
       if (imgEl.complete) preloadNeighbors();
       else {
@@ -980,10 +1088,26 @@
       else if (document.activeElement === nextBtn && nextBtn.disabled) prevBtn.focus();
     }
     function onKeydown(e) {
-      if (e.key === "Escape") { e.preventDefault(); close(); return; }
-      if (e.key === "ArrowLeft") { e.preventDefault(); if (current > 0) show(current - 1); return; }
-      if (e.key === "ArrowRight") { e.preventDefault(); if (current < items.length - 1) show(current + 1); return; }
-      if (e.key === "i" || e.key === "I") { e.preventDefault(); toggleInfo(); return; }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (current > 0) show(current - 1);
+        return;
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (current < items.length - 1) show(current + 1);
+        return;
+      }
+      if (e.key === "i" || e.key === "I") {
+        e.preventDefault();
+        toggleInfo();
+        return;
+      }
       if (e.key === "Tab") trapTab(dialog, e);
     }
     function toggleInfo() {
@@ -997,7 +1121,8 @@
       counterEl.textContent = current + 1 + " / " + items.length;
       prevBtn.disabled = current <= 0;
       nextBtn.disabled = current >= items.length - 1;
-      preload(current + 1); preload(current - 1);
+      preload(current + 1);
+      preload(current - 1);
     }
     function updateItems(newItems) {
       items.length = 0;
@@ -1007,8 +1132,12 @@
     function open(index, trigger) {
       if (!items.length || index < 0 || index >= items.length) return;
       if (!dialog) build();
-      lastFocused = (trigger && trigger.focus) ? trigger :
-        (document.activeElement && document.activeElement.focus) ? document.activeElement : null;
+      lastFocused =
+        trigger && trigger.focus
+          ? trigger
+          : document.activeElement && document.activeElement.focus
+            ? document.activeElement
+            : null;
       locker.lock();
       show(index);
       infoVisible = true;
@@ -1045,17 +1174,32 @@
     let lastFocused = null;
     function build() {
       const wrap = document.createElement("div");
-      wrap.innerHTML = '<dialog class="' + NS + '-post-modal" aria-label="Source post">' +
-          '<button type="button" class="' + NS + '-post-close" aria-label="Close post">\u2715</button>' +
-          '<div class="' + NS + '-post-header">' +
-            '<span class="' + NS + '-author"></span>' +
-            ' \u2022 ' +
-            '<span class="' + NS + '-ts"></span>' +
-            ' ' +
-            '<span class="' + NS + '-lb-exif"></span>' +
-          '</div>' +
-          '<div class="' + NS + '-post-content"></div>' +
-        '</dialog>';
+      wrap.innerHTML =
+        '<dialog class="' +
+        NS +
+        '-post-modal" aria-label="Source post">' +
+        '<button type="button" class="' +
+        NS +
+        '-post-close" aria-label="Close post">\u2715</button>' +
+        '<div class="' +
+        NS +
+        '-post-header">' +
+        '<span class="' +
+        NS +
+        '-author"></span>' +
+        " \u2022 " +
+        '<span class="' +
+        NS +
+        '-ts"></span>' +
+        " " +
+        '<span class="' +
+        NS +
+        '-lb-exif"></span>' +
+        "</div>" +
+        '<div class="' +
+        NS +
+        '-post-content"></div>' +
+        "</dialog>";
       dialog = wrap.firstChild;
       closeBtn = dialog.querySelector("." + NS + "-post-close");
       authorEl = dialog.querySelector("." + NS + "-author");
@@ -1063,10 +1207,18 @@
       exifEl = dialog.querySelector("." + NS + "-lb-exif");
       contentEl = dialog.querySelector("." + NS + "-post-content");
       closeBtn.addEventListener("click", close);
-      dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
-      dialog.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
-      dialog.addEventListener("keydown", function (e) { if (e.key === "Tab") trapTab(dialog, e); });
-    }    function close() {
+      dialog.addEventListener("click", function (e) {
+        if (e.target === dialog) close();
+      });
+      dialog.addEventListener("cancel", function (e) {
+        e.preventDefault();
+        close();
+      });
+      dialog.addEventListener("keydown", function (e) {
+        if (e.key === "Tab") trapTab(dialog, e);
+      });
+    }
+    function close() {
       if (!dialog) return;
       if (typeof dialog.close === "function" && dialog.open) dialog.close();
       else dialog.removeAttribute("open");
@@ -1078,7 +1230,8 @@
     }
     function open(post) {
       if (!dialog) build();
-      lastFocused = (document.activeElement && document.activeElement.focus) ? document.activeElement : null;
+      lastFocused =
+        document.activeElement && document.activeElement.focus ? document.activeElement : null;
       locker.lock();
       authorEl.textContent = post.author || "Unknown";
       tsEl.textContent = post.timestampText || "";
@@ -1102,57 +1255,128 @@
   // ---------------------------------------------------------------------------
   function shortcutList() {
     return [
-      { keys: "?", desc: "\u663e\u793a\u5f53\u524d\u5f53\u524d\u5feb\u6377\u952e\u8bf4\u660e", group: "\u603b\u4f53" },
-      { keys: "f", desc: "\u5207\u6362\u56de\u539f\u59cb\u8bba\u575b\u67e5\u770b", group: "\u603b\u4f53" },
+      {
+        keys: "?",
+        desc: "\u663e\u793a\u5f53\u524d\u5f53\u524d\u5feb\u6377\u952e\u8bf4\u660e",
+        group: "\u603b\u4f53",
+      },
+      {
+        keys: "f",
+        desc: "\u5207\u6362\u56de\u539f\u59cb\u8bba\u575b\u67e5\u770b",
+        group: "\u603b\u4f53",
+      },
       { keys: "g", desc: "\u5207\u6362\u5230\u753b\u5eca\u6a21\u5f0f", group: "\u603b\u4f53" },
-      { keys: "d", desc: "\u9690\u85cf\u989d\u5916\u5143\u7d20\uff08\u7b7e\u540d/\u7f51\u4e0a\uff09", group: "\u603b\u4f53" },
-      { keys: "a", desc: "\u542f\u7528\u4e0b\u62c9\u52a0\u8f7d\u4e0b\u4e00\u9875", group: "\u603b\u4f53" },
-      { keys: "o", desc: "\u53ea\u770b\u697c\u4e3b\u53d1\u7684\u56fe\u7247", group: "\u603b\u4f53" },
-      { keys: "q", desc: "\u9690\u85cf\u88ab\u5f15\u7528\u7684\u56fe\u7247", group: "\u603b\u4f53" },
+      {
+        keys: "d",
+        desc: "\u9690\u85cf\u989d\u5916\u5143\u7d20\uff08\u7b7e\u540d/\u7f51\u4e0a\uff09",
+        group: "\u603b\u4f53",
+      },
+      {
+        keys: "a",
+        desc: "\u542f\u7528\u4e0b\u62c9\u52a0\u8f7d\u4e0b\u4e00\u9875",
+        group: "\u603b\u4f53",
+      },
+      {
+        keys: "o",
+        desc: "\u53ea\u770b\u697c\u4e3b\u53d1\u7684\u56fe\u7247",
+        group: "\u603b\u4f53",
+      },
+      {
+        keys: "q",
+        desc: "\u9690\u85cf\u88ab\u5f15\u7528\u7684\u56fe\u7247",
+        group: "\u603b\u4f53",
+      },
       { keys: "p", desc: "\u4e0a\u4e00\u9875", group: "\u5206\u9875" },
       { keys: "n", desc: "\u4e0b\u4e00\u9875", group: "\u5206\u9875" },
-      { keys: "l", desc: "\u52a0\u8f7d\u4e0b\u4e00\u9875\u56fe\u7247\u5230\u753b\u5eca", group: "\u5206\u9875" },
-      { keys: "Enter", desc: "\u5728\u9875\u7801\u8f93\u5165\u6846\u6309\u56de\u8f66\u8df3\u8f6c", group: "\u5206\u9875" },
-      { keys: "Esc", desc: "\u5173\u95ed\u706f\u7bb1\uff0f\u6e90\u5e16\u5bf9\u8bdd\u6846\uff0f\u8bf4\u660e", group: "\u5bf9\u8bdd\u6846" },
-      { keys: "\u2190 / \u2192", desc: "\u4e0a\uff0f\u4e0b\u4e00\u5f20\u56fe", group: "\u5bf9\u8bdd\u6846" },
-      { keys: "i", desc: "\u5728\u706f\u7bb1\u4e2d\u9690\u85cf\uff0f\u663e\u793a\u4fe1\u606f\u9762\u677f", group: "\u5bf9\u8bdd\u6846" },
-      { keys: "Tab", desc: "\u5728\u5bf9\u8bdd\u6846\u5185\u5faa\u73af\u79fb\u52a8\u7126\u70b9", group: "\u5bf9\u8bdd\u6846" },
+      {
+        keys: "l",
+        desc: "\u52a0\u8f7d\u4e0b\u4e00\u9875\u56fe\u7247\u5230\u753b\u5eca",
+        group: "\u5206\u9875",
+      },
+      {
+        keys: "Enter",
+        desc: "\u5728\u9875\u7801\u8f93\u5165\u6846\u6309\u56de\u8f66\u8df3\u8f6c",
+        group: "\u5206\u9875",
+      },
+      {
+        keys: "Esc",
+        desc: "\u5173\u95ed\u706f\u7bb1\uff0f\u6e90\u5e16\u5bf9\u8bdd\u6846\uff0f\u8bf4\u660e",
+        group: "\u5bf9\u8bdd\u6846",
+      },
+      {
+        keys: "\u2190 / \u2192",
+        desc: "\u4e0a\uff0f\u4e0b\u4e00\u5f20\u56fe",
+        group: "\u5bf9\u8bdd\u6846",
+      },
+      {
+        keys: "i",
+        desc: "\u5728\u706f\u7bb1\u4e2d\u9690\u85cf\uff0f\u663e\u793a\u4fe1\u606f\u9762\u677f",
+        group: "\u5bf9\u8bdd\u6846",
+      },
+      {
+        keys: "Tab",
+        desc: "\u5728\u5bf9\u8bdd\u6846\u5185\u5faa\u73af\u79fb\u52a8\u7126\u70b9",
+        group: "\u5bf9\u8bdd\u6846",
+      },
     ];
   }
   function createHelpModal() {
     let dialog, closeBtn;
     let lastFocused = null;
     function build() {
-      let shortcutsHtml = '';
+      let shortcutsHtml = "";
       const groups = {};
       shortcutList().forEach(function (s) {
         (groups[s.group] = groups[s.group] || []).push(s);
       });
       Object.keys(groups).forEach(function (groupName) {
-        shortcutsHtml += '<section class="' + NS + '-help-section"><h3>' + groupName + '</h3><dl class="' + NS + '-help-list">';
+        shortcutsHtml +=
+          '<section class="' +
+          NS +
+          '-help-section"><h3>' +
+          groupName +
+          '</h3><dl class="' +
+          NS +
+          '-help-list">';
         groups[groupName].forEach(function (s) {
-          shortcutsHtml += '<dt>' + s.keys + '</dt><dd>' + s.desc + '</dd>';
+          shortcutsHtml += "<dt>" + s.keys + "</dt><dd>" + s.desc + "</dd>";
         });
-        shortcutsHtml += '</dl></section>';
+        shortcutsHtml += "</dl></section>";
       });
       const wrap = document.createElement("div");
-      wrap.innerHTML = '<dialog class="' + NS + '-help" aria-label="\u5feb\u6377\u952e\u8bf4\u660e">' +
-          '<button type="button" class="' + NS + '-help-close" aria-label="Close help">\u2715</button>' +
-          '<h2 class="' + NS + '-help-title">\u5feb\u6377\u952e\u8bf4\u660e</h2>' +
-          '<div>' + shortcutsHtml +
-            '<p class="' + NS + '-help-note">\u8bf4\u660e\uff1a\u5feb\u6377\u952e\u4ec5\u5728\u4efb\u4f55\u5bf9\u8bdd\u6846\u672a\u6253\u5f00\u4e14\u7126\u70b9\u4e0d\u5728\u8f93\u5165\u6846\u65f6\u751f\u6548\u3002</p>' +
-          '</div>' +
-        '</dialog>';
+      wrap.innerHTML =
+        '<dialog class="' +
+        NS +
+        '-help" aria-label="\u5feb\u6377\u952e\u8bf4\u660e">' +
+        '<button type="button" class="' +
+        NS +
+        '-help-close" aria-label="Close help">\u2715</button>' +
+        '<h2 class="' +
+        NS +
+        '-help-title">\u5feb\u6377\u952e\u8bf4\u660e</h2>' +
+        "<div>" +
+        shortcutsHtml +
+        '<p class="' +
+        NS +
+        '-help-note">\u8bf4\u660e\uff1a\u5feb\u6377\u952e\u4ec5\u5728\u4efb\u4f55\u5bf9\u8bdd\u6846\u672a\u6253\u5f00\u4e14\u7126\u70b9\u4e0d\u5728\u8f93\u5165\u6846\u65f6\u751f\u6548\u3002</p>' +
+        "</div>" +
+        "</dialog>";
       dialog = wrap.firstChild;
       closeBtn = dialog.querySelector("." + NS + "-help-close");
       closeBtn.addEventListener("click", close);
       document.body.appendChild(dialog);
-      dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
-      dialog.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
+      dialog.addEventListener("click", function (e) {
+        if (e.target === dialog) close();
+      });
+      dialog.addEventListener("cancel", function (e) {
+        e.preventDefault();
+        close();
+      });
       dialog.addEventListener("keydown", function (e) {
         if (e.key === "Tab") trapTab(dialog, e);
       });
-    }    function close() {
+    }
+    function close() {
       if (!dialog) return;
       if (typeof dialog.close === "function" && dialog.open) dialog.close();
       else dialog.removeAttribute("open");
@@ -1161,7 +1385,8 @@
     }
     function open() {
       if (!dialog) build();
-      lastFocused = (document.activeElement && document.activeElement.focus) ? document.activeElement : null;
+      lastFocused =
+        document.activeElement && document.activeElement.focus ? document.activeElement : null;
       if (typeof dialog.showModal === "function") {
         if (!dialog.open) dialog.showModal();
       } else {
@@ -1192,20 +1417,50 @@
     // Add a CSS rule that hides forum noise when declutter is on.
     const style = document.createElement("style");
     style.id = NS + "-declutter-style";
-    style.textContent =
-      "html." + NS + "-declutter .sign," +
-      "html." + NS + "-declutter .signature," +
-      "html." + NS + "-declutter .poster .rank," +
-      "html." + NS + "-declutter .authi .xg1{padding-right:0!important;}" +
-      "html." + NS + "-declutter .psth," +
-      "html." + NS + "-declutter .pi," +
-      "html." + NS + "-declutter .plhin .plc .pls .pil," +
-      "html." + NS + "-declutter #pt," +
-      "html." + NS + "-declutter .tl[data-injected='forum-chrome']{display:none!important;}",
+    ((style.textContent =
+      "html." +
+      NS +
+      "-declutter .sign," +
+      "html." +
+      NS +
+      "-declutter .signature," +
+      "html." +
+      NS +
+      "-declutter .poster .rank," +
+      "html." +
+      NS +
+      "-declutter .authi .xg1{padding-right:0!important;}" +
+      "html." +
+      NS +
+      "-declutter .psth," +
+      "html." +
+      NS +
+      "-declutter .pi," +
+      "html." +
+      NS +
+      "-declutter .plhin .plc .pls .pil," +
+      "html." +
+      NS +
+      "-declutter #pt," +
+      "html." +
+      NS +
+      "-declutter .tl[data-injected='forum-chrome']{display:none!important;}"),
       /* .bm (#postlist) and .pct/.wp are ancestor containers — only hide in gallery view */
-      "html." + NS + "-view-gallery." + NS + "-declutter .bm," +
-      "html." + NS + "-view-gallery." + NS + "-declutter .pct," +
-      "html." + NS + "-view-gallery." + NS + "-declutter .wp{display:none!important;}";
+      "html." +
+        NS +
+        "-view-gallery." +
+        NS +
+        "-declutter .bm," +
+        "html." +
+        NS +
+        "-view-gallery." +
+        NS +
+        "-declutter .pct," +
+        "html." +
+        NS +
+        "-view-gallery." +
+        NS +
+        "-declutter .wp{display:none!important;}");
     if (document.getElementById(NS + "-declutter-style")) return;
     document.head.appendChild(style);
   }
@@ -1216,8 +1471,8 @@
    */
   function hideNativeWhenGallery() {
     const candidates = [
-      "#postlist",                        // chiphell & many Discuz threads
-      ".t table",                         // fallback
+      "#postlist", // chiphell & many Discuz threads
+      ".t table", // fallback
       "[id^='postlist_']",
       "form#moderate",
       ".plhin",
@@ -1226,13 +1481,17 @@
     for (let i = 0; i < candidates.length; i++) {
       const els = document.querySelectorAll(candidates[i]);
       if (els && els.length) {
-        els.forEach(function (el) { el.classList.add(markerCls); });
+        els.forEach(function (el) {
+          el.classList.add(markerCls);
+        });
         if (i === 0) {
           // The pagination block (`div.pg`) and footer `pgbtn` may live outside
           // #postlist. Class-hide them explicitly so they vanish with the body.
-          document.querySelectorAll("div.pg, .pgbtn, #fd_page_top, #fd_page_bottom").forEach(
-            function (el) { el.classList.add(markerCls); }
-          );
+          document
+            .querySelectorAll("div.pg, .pgbtn, #fd_page_top, #fd_page_bottom")
+            .forEach(function (el) {
+              el.classList.add(markerCls);
+            });
           return;
         }
       }
@@ -1279,7 +1538,8 @@
     bar.appendChild(spacer);
 
     const pageInfo = el("span", NS + "-pageinfo");
-    pageInfo.textContent = "\u7b2c " + ctx.pageNumber + " / " + (ctx.lastPageNumber || "?") + " \u9875";
+    pageInfo.textContent =
+      "\u7b2c " + ctx.pageNumber + " / " + (ctx.lastPageNumber || "?") + " \u9875";
     bar.appendChild(pageInfo);
 
     if (ctx.previousUrl) {
@@ -1314,7 +1574,9 @@
     const helpBtn = el("button", NS + "-btn", { type: "button" });
     helpBtn.textContent = "?";
     helpBtn.title = "Keyboard shortcuts";
-    helpBtn.addEventListener("click", function () { ctx.helpModal.open(); });
+    helpBtn.addEventListener("click", function () {
+      ctx.helpModal.open();
+    });
     bar.appendChild(helpBtn);
 
     const loadStatus = el("div", NS + "-load-status", { "aria-live": "polite" });
@@ -1339,7 +1601,6 @@
       settings.view = "gallery";
       saveSettings(settings);
       applyView(settings);
-      rebuildFilter();
       syncToggles();
     });
     declutterBtn.addEventListener("click", function () {
@@ -1382,7 +1643,10 @@
       if (targetUrl) location.href = targetUrl;
     }
     jumpInput.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") { e.preventDefault(); goToPage(); }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        goToPage();
+      }
     });
 
     syncToggles();
@@ -1393,10 +1657,7 @@
   // 13. Pagination helpers (auto-load next page)
   // ---------------------------------------------------------------------------
   function buildPageUrlForLegacy(tid, pageNumber) {
-    return (
-      "/forum.php?mod=viewthread&tid=" + tid +
-      "&extra=page%3D1&page=" + pageNumber
-    );
+    return "/forum.php?mod=viewthread&tid=" + tid + "&extra=page%3D1&page=" + pageNumber;
   }
   function buildPageUrlForRewrite(tid, pageNumber) {
     return "/thread-" + tid + "-" + pageNumber + "-1.html";
@@ -1421,7 +1682,10 @@
     async function loadNext() {
       if (!ctx.settings.autoLoadNextPage) return;
       if (!ctx.parsed.nextUrl) {
-        setStatus(ctx.parsed.lastPageNumber ? "\u5df2\u52a0\u8f7d\u5230\u672b\u9875\u3002" : "", null);
+        setStatus(
+          ctx.parsed.lastPageNumber ? "\u5df2\u52a0\u8f7d\u5230\u672b\u9875\u3002" : "",
+          null
+        );
         observer && observer.disconnect();
         return;
       }
@@ -1433,25 +1697,28 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const text = await res.text();
         const doc = new DOMParser().parseFromString(text, "text/html");
-        const nextParsed = parsePage(
-          doc,
-          ctx.parsed.nextUrl,
-          ctx.settings.includeExternalImages
-        );
+        const nextParsed = parsePage(doc, ctx.parsed.nextUrl, ctx.settings.includeExternalImages);
         if (!nextParsed.posts.length) {
-          setStatus("\u4e0b\u4e00\u9875\u672a\u53d1\u73b0\u53ef\u7528\u56fe\u7247\u3002", "#e0a65b");
+          setStatus(
+            "\u4e0b\u4e00\u9875\u672a\u53d1\u73b0\u53ef\u7528\u56fe\u7247\u3002",
+            "#e0a65b"
+          );
           ctx.parsed.nextUrl = nextParsed.nextUrl || null;
-          ctx.parsed.lastPageNumber = nextParsed.lastPageNumber || nextParsed.pageNumber || ctx.parsed.lastPageNumber;
+          ctx.parsed.lastPageNumber =
+            nextParsed.lastPageNumber || nextParsed.pageNumber || ctx.parsed.lastPageNumber;
           ctx.refreshLightboxRef && ctx.refreshLightboxRef();
           return;
         }
         ctx.flat.push.apply(ctx.flat, toGalleryItems(nextParsed));
         ctx.gallery && ctx.gallery.append(toGalleryItems(nextParsed));
         ctx.parsed.nextUrl = nextParsed.nextUrl || null;
-        ctx.parsed.lastPageNumber = nextParsed.lastPageNumber || nextParsed.pageNumber || ctx.parsed.lastPageNumber;
+        ctx.parsed.lastPageNumber =
+          nextParsed.lastPageNumber || nextParsed.pageNumber || ctx.parsed.lastPageNumber;
         ctx.refreshLightboxRef && ctx.refreshLightboxRef();
         setStatus(
-          "\u5df2\u52a0\u8f7d\u7b2c " + nextParsed.pageNumber + " \u9875\u3002" +
+          "\u5df2\u52a0\u8f7d\u7b2c " +
+            nextParsed.pageNumber +
+            " \u9875\u3002" +
             (ctx.flat.length > 1 ? " \u5176\u4e2d\u56fe\u7247\u6570\uff1a" : ""),
           null
         );
@@ -1464,11 +1731,14 @@
     }
     function start() {
       if (observer || !ctx.settings.autoLoadNextPage) return;
-      observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) loadNext();
-        });
-      }, { rootMargin: "200px" });
+      observer = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) loadNext();
+          });
+        },
+        { rootMargin: "200px" }
+      );
       observer.observe(sentinel);
       // Also observe the gallery grid itself for the auto-loaders who scroll
       // through quickly.
@@ -1500,14 +1770,25 @@
       nextPageLoadInFlight: false,
       galleryRoot: galleryRoot,
     };
-    const gallery = createGallery(galleryRoot, flat.slice(), function (idx, trigger) {
-      factory.lightbox.open(idx, trigger);
-    }, function (post) { factory.postModal.open(post); });
+    const gallery = createGallery(
+      galleryRoot,
+      flat.slice(),
+      function (idx, trigger) {
+        factory.lightbox.open(idx, trigger);
+      },
+      function (post) {
+        factory.postModal.open(post);
+      }
+    );
     factory.gallery = gallery;
-    factory.lightbox = createLightbox(flat, function (post) { factory.postModal.open(post); });
+    factory.lightbox = createLightbox(flat, function (post) {
+      factory.postModal.open(post);
+    });
     factory.postModal = createPostModal();
     factory.helpModal = createHelpModal();
-    factory.refreshLightboxRef = function () { factory.lightbox.refreshItems(); };
+    factory.refreshLightboxRef = function () {
+      factory.lightbox.refreshItems();
+    };
 
     const tid = threadIdFromUrl(location.href) || "";
     const isRewrite = PATHNAME_REWRITE_RE.test(location.pathname);
@@ -1532,7 +1813,9 @@
         factory.gallery.append(live);
         factory.refreshLightboxRef();
       },
-      filterChanged: function () { updateOpOnlyVisibility(); },
+      filterChanged: function () {
+        updateOpOnlyVisibility();
+      },
     });
     factory.bar = bar;
     factory.bar.bar.classList.add(NS + "-real-bar");
@@ -1544,7 +1827,8 @@
     });
 
     function isHidden(item) {
-      if (settings.opOnly && parsed.posts.length && item.post.author !== parsed.posts[0].author) return true;
+      if (settings.opOnly && parsed.posts.length && item.post.author !== parsed.posts[0].author)
+        return true;
       return false;
     }
     function updateOpOnlyVisibility() {
@@ -1565,10 +1849,19 @@
     document.body.insertBefore(bar.bar, document.body.firstChild);
     const summary = el("div", NS + "-summary");
     const titleEl = document.querySelector("#thread_subject, h1.ts, #nv_first strong");
-    const titleText = titleEl ? normalizeWhitespace(titleEl.textContent) || "Chiphell thread" : "Chiphell thread";
+    const titleText = titleEl
+      ? normalizeWhitespace(titleEl.textContent) || "Chiphell thread"
+      : "Chiphell thread";
     summary.innerHTML =
-      "\u4e3b\u9898\uff1a<strong>" + escapeHtml(titleText) + "</strong> \u00b7 \u7b2c " + parsed.pageNumber +
-      " / " + (parsed.lastPageNumber || "?") + " \u9875 \u00b7 \u56fe\u7247\uff1a<strong>" + flat.length + "</strong>";
+      "\u4e3b\u9898\uff1a<strong>" +
+      escapeHtml(titleText) +
+      "</strong> \u00b7 \u7b2c " +
+      parsed.pageNumber +
+      " / " +
+      (parsed.lastPageNumber || "?") +
+      " \u9875 \u00b7 \u56fe\u7247\uff1a<strong>" +
+      flat.length +
+      "</strong>";
     galleryRoot.appendChild(summary);
     galleryRoot.appendChild(gallery.grid);
     document.body.insertBefore(galleryRoot, document.body.firstChild);
@@ -1583,31 +1876,54 @@
       if (tgt && /input|textarea|select/i.test(tgt.tagName)) return;
       if ((tgt && tgt.isContentEditable) || e.altKey || e.ctrlKey || e.metaKey) return;
       const openDialog = document.querySelector(
-        "dialog." + NS + "-lightbox[open], dialog." + NS + "-post-modal[open], dialog." + NS + "-help[open]"
+        "dialog." +
+          NS +
+          "-lightbox[open], dialog." +
+          NS +
+          "-post-modal[open], dialog." +
+          NS +
+          "-help[open]"
       );
       if (openDialog) return;
       const lightboxOpen = document.querySelector("dialog." + NS + "-lightbox[open]");
       if (lightboxOpen) {
-        if (e.key === "i") { lightboxOpen.querySelector("." + NS + "-lb-info-toggle").click(); e.preventDefault(); }
+        if (e.key === "i") {
+          lightboxOpen.querySelector("." + NS + "-lb-info-toggle").click();
+          e.preventDefault();
+        }
         return;
       }
-      if (e.key === "?") { factory.helpModal.open(); e.preventDefault(); }
-      else if (e.key === "f") { settings.view = "forum"; saveSettings(settings); applyView(settings); bar.syncToggles(); }
-      else if (e.key === "g") { settings.view = "gallery"; saveSettings(settings); applyView(settings); updateOpOnlyVisibility(); bar.syncToggles(); }
-      else if (e.key === "d") { settings.declutter = !settings.declutter; saveSettings(settings); applyDeclutter(settings); bar.syncToggles(); }
-      else if (e.key === "a") {
+      if (e.key === "?") {
+        factory.helpModal.open();
+        e.preventDefault();
+      } else if (e.key === "f") {
+        settings.view = "forum";
+        saveSettings(settings);
+        applyView(settings);
+        bar.syncToggles();
+      } else if (e.key === "g") {
+        settings.view = "gallery";
+        saveSettings(settings);
+        applyView(settings);
+        updateOpOnlyVisibility();
+        bar.syncToggles();
+      } else if (e.key === "d") {
+        settings.declutter = !settings.declutter;
+        saveSettings(settings);
+        applyDeclutter(settings);
+        bar.syncToggles();
+      } else if (e.key === "a") {
         settings.autoLoadNextPage = !settings.autoLoadNextPage;
         saveSettings(settings);
-        if (settings.autoLoadNextPage) loader.start(); else loader.stop();
+        if (settings.autoLoadNextPage) loader.start();
+        else loader.stop();
         bar.syncToggles();
-      }
-      else if (e.key === "o") {
+      } else if (e.key === "o") {
         settings.opOnly = !settings.opOnly;
         saveSettings(settings);
         updateOpOnlyVisibility();
         bar.syncToggles();
-      }
-      else if (e.key === "q") {
+      } else if (e.key === "q") {
         settings.hideQuotedImages = !settings.hideQuotedImages;
         saveSettings(settings);
         bar.syncToggles();
@@ -1618,10 +1934,13 @@
         factory.gallery.grid.textContent = "";
         factory.gallery.append(factory.flat.slice());
         factory.refreshLightboxRef();
+      } else if (e.key === "p") {
+        if (parsed.previousUrl) location.href = parsed.previousUrl;
+      } else if (e.key === "n") {
+        if (parsed.nextUrl) location.href = parsed.nextUrl;
+      } else if (e.key === "l") {
+        loader.loadNext();
       }
-      else if (e.key === "p") { if (parsed.previousUrl) location.href = parsed.previousUrl; }
-      else if (e.key === "n") { if (parsed.nextUrl) location.href = parsed.nextUrl; }
-      else if (e.key === "l") { loader.loadNext(); }
     });
 
     applyView(settings);

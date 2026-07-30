@@ -1,0 +1,29 @@
+{
+  "name": "chh-gallery-mode",
+  "version": "1.0.0",
+  "description": "Responsive gallery view + accessible lightbox for [Chiphell](https://www.chiphell.com/) (Discuz X3.5) photo threads.",
+  "main": "chh-gallery-mode.user.js",
+  "scripts": {
+    "format": "prettier --write chh-gallery-mode.user.js",
+    "format:check": "prettier --check chh-gallery-mode.user.js",
+    "lint": "eslint chh-gallery-mode.user.js",
+    "lint:fix": "eslint --fix chh-gallery-mode.user.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lsj5031/chh-gallery-mode.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/lsj5031/chh-gallery-mode/issues"
+  },
+  "homepage": "https://github.com/lsj5031/chh-gallery-mode#readme",
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.9.6"
+  },
+  "private": true
+}
