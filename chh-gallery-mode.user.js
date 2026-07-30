@@ -1733,6 +1733,8 @@
         ctx.parsed.lastPageNumber =
           nextParsed.lastPageNumber || nextParsed.pageNumber || ctx.parsed.lastPageNumber;
         ctx.refreshLightboxRef && ctx.refreshLightboxRef();
+        const countEl = document.querySelector("." + NS + "-count");
+        if (countEl) countEl.textContent = ctx.flat.length;
         setStatus(
           "\u5df2\u52a0\u8f7d\u7b2c " +
             nextParsed.pageNumber +
