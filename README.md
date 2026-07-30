@@ -2,26 +2,41 @@
 
 Responsive gallery view + accessible lightbox for [Chiphell](https://www.chiphell.com/) (Discuz X3.5) photo threads.
 
-![Gallery Mode Screenshot](screenshot-gallery.png)
+## Gallery View
+
+![Gallery View](screenshot-gallery.png)
+
+Masonry-style photo grid with full-resolution images, author names (in Chiphell red), timestamps, and EXIF data. The toolbar at the top provides all controls.
+
+## Lightbox Viewer
+
+![Lightbox](screenshot-lightbox.png)
+
+Dark immersive lightbox with keyboard navigation, image counter, author info panel, and links to source post / original image.
+
+## Forum View with Toolbar
+
+![Forum View](screenshot-forum-view.png)
+
+The toolbar sits at the top of the native forum view, providing quick access to all features without leaving the familiar Chiphell layout.
 
 ## Features
 
-- **Gallery Grid** — Masonry-style photo grid with full-resolution images, author names, timestamps, and EXIF data
-- **Lightbox Viewer** — Dark immersive lightbox with keyboard navigation (← →), info panel, and image counter
-- **Chiphell-Matching Theme** — Light UI that blends naturally with Chiphell's native forum design (`#a90000` red accents, 微软雅黑 font stack)
-- **Toolbar Controls** — Forum/Gallery toggle, declutter, OP-only filter, hide quoted images, external image toggle, auto-load next page
-- **Pagination** — Page jump input, previous/next page navigation, load-more support
-- **Smart Filtering** — Excludes avatars, smilies, signatures, quoted images, and site chrome icons
+- **Gallery Grid** — 4-column masonry layout (responsive: 3-col tablet, 2-col mobile) with lazy-loaded full-resolution images
+- **Lightbox** — `←` / `→` navigation, image preloading, info panel toggle (`i`), caption + EXIF display
+- **Chiphell Theme** — Light UI matching Chiphell's native design: `#a90000` red accents, 微软雅黑 font stack
+- **Toolbar Controls** — Forum/Gallery toggle, declutter, OP-only, hide quoted images, external images toggle, auto-load, page jump
+- **Smart Filtering** — Excludes avatars, smilies, signatures, quoted images, and site chrome icons; only user-uploaded content images
 - **Source Post Modal** — View the original post text with full HTML content
-- **Keyboard Shortcuts** — `?` help, `f` forum view, `g` gallery, `d` declutter, `o` OP-only, `q` hide quotes, and more
-- **Responsive** — 4-column desktop → 3-column tablet → 2-column mobile
-- **Accessibility** — ARIA labels, focus management, focus-visible outlines, reduced-motion support
+- **Keyboard Shortcuts** — `?` help, `f` forum, `g` gallery, `d` declutter, `o` OP-only, `q` hide quotes, `a` auto-load, `p`/`n` page nav
+- **Accessibility** — ARIA labels, focus trapping in dialogs, focus-visible outlines, `prefers-reduced-motion` support
+- **Settings Persistence** — View preferences saved to `localStorage`
 
 ## Installation
 
 1. Install a userscript manager ([Tampermonkey](https://www.tampermonkey.net/) / [Violentmonkey](https://violentmonkey.github.io/))
-2. Open `chh-gallery-mode.user.js` and click "Install" (or copy-paste the contents)
-3. Navigate to any Chiphell thread — the gallery toolbar appears at the top
+2. Open `chh-gallery-mode.user.js` and click "Install" (or copy-paste the contents into a new userscript)
+3. Navigate to any Chiphell photo thread — the gallery toolbar appears automatically at the top
 
 ## Supported URLs
 
@@ -35,18 +50,20 @@ Responsive gallery view + accessible lightbox for [Chiphell](https://www.chiphel
 
 The script parses Discuz X3.5's DOM to extract attachment images from each post, filtering by:
 - `img#aimg_*` elements with `file=` attribute (native Discuz attachments)
-- `static.chiphell.com/forum/` CDN URLs
+- `static.chiphell.com/forum/` CDN URLs (Chiphell's attachment CDN)
 - External images (opt-in via toolbar toggle)
 
-Images are displayed at full resolution with lazy loading. The lightbox preloads adjacent images for smooth navigation.
+Images are displayed at full resolution with `loading="lazy"` and `decoding="async"`. The lightbox preloads adjacent images for smooth navigation. Multi-page threads support auto-loading the next page's images into the gallery.
 
 ## Project Structure
 
 ```
-chh-gallery-mode.user.js   — Main userscript (self-contained, no build step)
+chh-gallery-mode.user.js    — Main userscript (self-contained, no build step)
 demo/
-  index.html                — Local preview page with sample data
-screenshot-gallery.png      — Gallery mode screenshot
+  index.html                 — Local preview page with sample data
+screenshot-gallery.png       — Gallery view screenshot
+screenshot-lightbox.png      — Lightbox viewer screenshot
+screenshot-forum-view.png    — Forum view with toolbar screenshot
 ```
 
 ## License
