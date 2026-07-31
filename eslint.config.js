@@ -32,7 +32,6 @@ module.exports = [
         Buffer: "readonly",
         fetch: "readonly",
         DOMParser: "readonly",
-        IntersectionObserver: "readonly",
         MutationObserver: "readonly",
         requestAnimationFrame: "readonly",
         cancelAnimationFrame: "readonly",

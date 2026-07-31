@@ -2,7 +2,7 @@
 // @name         CHH Gallery Mode
 // @namespace    https://github.com/lsj5031/chh-gallery-mode
 // @version      0.1.0
-// @description  Responsive gallery + accessible lightbox for Chiphell (Discuz X3.5) photo threads. Only shows user-uploaded attachments (or opted-in external images); excludes avatars, smilies, quoted images, and signatures. Keyboard shortcuts, help modal, declutter, OP-only filter, auto-load.
+// @description  Responsive gallery + accessible lightbox for Chiphell (Discuz X3.5) photo threads. Only shows user-uploaded attachments (or opted-in external images); excludes avatars, smilies, quoted images, and signatures. Keyboard shortcuts, help modal, declutter, and OP-only filter.
 // @author       lsj5031
 // @match        *://*.chiphell.com/forum.php?mod=viewthread&tid=*
 // @match        *://*.chiphell.com/thread-*.html
@@ -151,7 +151,6 @@
   const DEFAULT_SETTINGS = {
     view: "forum", // "forum" | "gallery"
     declutter: true,
-    autoLoadNextPage: false,
     includeExternalImages: true,
     opOnly: false,
     hideQuotedImages: true,
@@ -627,10 +626,11 @@
   .${NS}-bar a.${NS}-btn:hover,.${NS}-bar button:hover:not(:disabled){background:#e8e8e8;}
   .${NS}-bar :focus-visible{outline:2px solid #a90000;outline-offset:2px;}
   .${NS}-pageinfo{opacity:.8;}
+  .${NS}-pagination{display:inline-block;}
+  html.${NS}-view-gallery .${NS}-pagination{display:none !important;}
   .${NS}-jump{width:60px;padding:4px;border:1px solid #848484;border-radius:2px;background:#fff;color:#444;font:inherit;}
   .${NS}-spacer{flex:1 1 auto;}
   .${NS}-note{opacity:.65;font-size:12px;}
-  .${NS}-load-status{flex:1 1 100%;min-height:1.4em;color:#666;}
   .${NS}-summary{padding:8px 16px;background:#f3f3f3;color:#444;font:13px/1.5 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;border-bottom:1px solid #ddd;display:flex;gap:16px;flex-wrap:wrap;}
   .${NS}-summary strong{color:#a90000;font-weight:bold;}
   @media (max-width:700px){.${NS}-bar{align-items:stretch;}
@@ -1308,11 +1308,6 @@
         group: "\u603b\u4f53",
       },
       {
-        keys: "a",
-        desc: "\u542f\u7528\u4e0b\u62c9\u52a0\u8f7d\u4e0b\u4e00\u9875",
-        group: "\u603b\u4f53",
-      },
-      {
         keys: "o",
         desc: "\u53ea\u770b\u697c\u4e3b\u53d1\u7684\u56fe\u7247",
         group: "\u603b\u4f53",
@@ -1322,13 +1317,8 @@
         desc: "\u9690\u85cf\u88ab\u5f15\u7528\u7684\u56fe\u7247",
         group: "\u603b\u4f53",
       },
-      { keys: "p", desc: "\u4e0a\u4e00\u9875", group: "\u5206\u9875" },
-      { keys: "n", desc: "\u4e0b\u4e00\u9875", group: "\u5206\u9875" },
-      {
-        keys: "l",
-        desc: "\u52a0\u8f7d\u4e0b\u4e00\u9875\u56fe\u7247\u5230\u753b\u5eca",
-        group: "\u5206\u9875",
-      },
+      { keys: "p", desc: "\u8bba\u575b\u89c6\u56fe\u4e0a\u4e00\u9875", group: "\u5206\u9875" },
+      { keys: "n", desc: "\u8bba\u575b\u89c6\u56fe\u4e0b\u4e00\u9875", group: "\u5206\u9875" },
       {
         keys: "Enter",
         desc: "\u5728\u9875\u7801\u8f93\u5165\u6846\u6309\u56de\u8f66\u8df3\u8f6c",
@@ -1570,10 +1560,6 @@
     quotedBtn.textContent = "\u9690\u85cf\u5f15\u7528";
     bar.appendChild(quotedBtn);
 
-    const autoLoadBtn = el("button", NS + "-btn", { type: "button" });
-    autoLoadBtn.textContent = "\u4e0b\u62c9\u52a0\u8f7d";
-    bar.appendChild(autoLoadBtn);
-
     const spacer = el("div", NS + "-spacer");
     bar.appendChild(spacer);
 
@@ -1584,15 +1570,18 @@
 
     if (ctx.previousUrl) {
       const prevBtn = el("a", NS + "-btn", { href: ctx.previousUrl });
+      prevBtn.classList.add(NS + "-pagination");
       prevBtn.textContent = "\u2039 \u4e0a\u4e00\u9875";
       bar.appendChild(prevBtn);
     }
     if (ctx.nextUrl) {
       const nextBtn = el("a", NS + "-btn", { href: ctx.nextUrl });
+      nextBtn.classList.add(NS + "-pagination");
       nextBtn.textContent = "\u4e0b\u4e00\u9875 \u203a";
       bar.appendChild(nextBtn);
     }
     const jumpLabel = el("label", NS + "-btn");
+    jumpLabel.classList.add(NS + "-pagination");
     const jumpInput = el("input", NS + "-jump", {
       type: "number",
       min: "1",
@@ -1606,6 +1595,7 @@
     jumpLabel.appendChild(jumpInput);
     jumpLabel.appendChild(document.createTextNode(" "));
     const goBtn = el("button", NS + "-btn", { type: "button" });
+    goBtn.classList.add(NS + "-pagination");
     goBtn.textContent = "\u8df3\u8f6c";
     goBtn.addEventListener("click", goToPage);
     bar.appendChild(jumpLabel);
@@ -1619,9 +1609,6 @@
     });
     bar.appendChild(helpBtn);
 
-    const loadStatus = el("div", NS + "-load-status", { "aria-live": "polite" });
-    bar.appendChild(loadStatus);
-
     function syncToggles() {
       forumBtn.setAttribute("aria-pressed", String(settings.view === "forum"));
       galleryBtn.setAttribute("aria-pressed", String(settings.view === "gallery"));
@@ -1629,7 +1616,6 @@
       externalBtn.setAttribute("aria-pressed", String(settings.includeExternalImages));
       opOnlyBtn.setAttribute("aria-pressed", String(settings.opOnly));
       quotedBtn.setAttribute("aria-pressed", String(settings.hideQuotedImages));
-      autoLoadBtn.setAttribute("aria-pressed", String(settings.autoLoadNextPage));
     }
     forumBtn.addEventListener("click", function () {
       settings.view = "forum";
@@ -1670,13 +1656,8 @@
       ctx.reparseRequest && ctx.reparseRequest();
       syncToggles();
     });
-    autoLoadBtn.addEventListener("click", function () {
-      settings.autoLoadNextPage = !settings.autoLoadNextPage;
-      saveSettings(settings);
-      syncToggles();
-    });
-
     function goToPage() {
+      if (settings.view === "gallery") return;
       const v = parseInt(jumpInput.value, 10);
       if (!v || v < 1) return;
       const targetUrl = ctx.buildPageUrl && ctx.buildPageUrl(v);
@@ -1690,11 +1671,11 @@
     });
 
     syncToggles();
-    return { bar: bar, syncToggles: syncToggles, loadStatus: loadStatus, autoLoadBtn: autoLoadBtn };
+    return { bar: bar, syncToggles: syncToggles };
   }
 
   // ---------------------------------------------------------------------------
-  // 13. Pagination helpers (auto-load next page)
+  // 13. Pagination helpers
   // ---------------------------------------------------------------------------
   function buildPageUrlForLegacy(tid, pageNumber) {
     return "/forum.php?mod=viewthread&tid=" + tid + "&extra=page%3D1&page=" + pageNumber;
@@ -1705,97 +1686,6 @@
   function buildPageUrl(tid, pageNumber, isRewrite) {
     if (isRewrite) return buildPageUrlForRewrite(tid, pageNumber);
     return buildPageUrlForLegacy(tid, pageNumber);
-  }
-
-  // ---------------------------------------------------------------------------
-  // 14. Auto-load loop
-  // ---------------------------------------------------------------------------
-  function createAutoLoader(ctx) {
-    const sentinel = el("div", NS + "-sentinel");
-    ctx.galleryRoot.appendChild(sentinel);
-    let observer = null;
-    function setStatus(text, color) {
-      if (!ctx.bar || !ctx.bar.loadStatus) return;
-      ctx.bar.loadStatus.textContent = text;
-      if (color) ctx.bar.loadStatus.style.color = color;
-    }
-    async function loadNext() {
-      if (!ctx.settings.autoLoadNextPage) return;
-      if (!ctx.parsed.nextUrl) {
-        setStatus(
-          ctx.parsed.lastPageNumber ? "\u5df2\u52a0\u8f7d\u5230\u672b\u9875\u3002" : "",
-          null
-        );
-        observer && observer.disconnect();
-        return;
-      }
-      if (ctx.nextPageLoadInFlight) return;
-      ctx.nextPageLoadInFlight = true;
-      setStatus("\u6b63\u5728\u52a0\u8f7d\u4e0b\u4e00\u9875\u2026", "#7db4ff");
-      try {
-        const res = await fetch(ctx.parsed.nextUrl, { credentials: "include" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const text = await res.text();
-        const doc = new DOMParser().parseFromString(text, "text/html");
-        const nextParsed = parsePage(
-          doc,
-          ctx.parsed.nextUrl,
-          ctx.settings.includeExternalImages,
-          ctx.settings.hideQuotedImages
-        );
-        if (!nextParsed.posts.length) {
-          setStatus(
-            "\u4e0b\u4e00\u9875\u672a\u53d1\u73b0\u53ef\u7528\u56fe\u7247\u3002",
-            "#e0a65b"
-          );
-          ctx.parsed.nextUrl = nextParsed.nextUrl || null;
-          ctx.parsed.lastPageNumber =
-            nextParsed.lastPageNumber || nextParsed.pageNumber || ctx.parsed.lastPageNumber;
-          ctx.refreshLightboxRef && ctx.refreshLightboxRef();
-          return;
-        }
-        ctx.flat.push.apply(ctx.flat, toGalleryItems(nextParsed));
-        ctx.gallery && ctx.gallery.append(toGalleryItems(nextParsed));
-        ctx.parsed.nextUrl = nextParsed.nextUrl || null;
-        ctx.parsed.lastPageNumber =
-          nextParsed.lastPageNumber || nextParsed.pageNumber || ctx.parsed.lastPageNumber;
-        ctx.refreshLightboxRef && ctx.refreshLightboxRef();
-        const countEl = document.querySelector("." + NS + "-count");
-        if (countEl) countEl.textContent = ctx.flat.length;
-        setStatus(
-          "\u5df2\u52a0\u8f7d\u7b2c " +
-            nextParsed.pageNumber +
-            " \u9875\u3002" +
-            (ctx.flat.length > 1 ? " \u5176\u4e2d\u56fe\u7247\u6570\uff1a" : ""),
-          null
-        );
-      } catch (e) {
-        warn("Auto-load failed", e);
-        setStatus("\u4e0b\u4e00\u9875\u52a0\u8f7d\u5931\u8d25\u3002", "#ff8060");
-      } finally {
-        ctx.nextPageLoadInFlight = false;
-      }
-    }
-    function start() {
-      if (observer || !ctx.settings.autoLoadNextPage) return;
-      observer = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (e) {
-            if (e.isIntersecting) loadNext();
-          });
-        },
-        { rootMargin: "200px" }
-      );
-      observer.observe(sentinel);
-      // Also observe the gallery grid itself for the auto-loaders who scroll
-      // through quickly.
-      ctx.gallery && ctx.gallery.grid && observer.observe(ctx.gallery.grid);
-    }
-    function stop() {
-      observer && observer.disconnect();
-      observer = null;
-    }
-    return { start: start, stop: stop, loadNext: loadNext };
   }
 
   // ---------------------------------------------------------------------------
@@ -1976,10 +1866,6 @@
     galleryRoot.appendChild(gallery.grid);
     document.body.insertBefore(galleryRoot, document.body.firstChild);
 
-    const loader = createAutoLoader(factory);
-    factory.loader = loader;
-    if (settings.autoLoadNextPage) loader.start();
-
     document.addEventListener("keydown", function (e) {
       if (!e) return;
       const tgt = e.target;
@@ -2014,12 +1900,6 @@
         saveSettings(settings);
         applyDeclutter(settings);
         bar.syncToggles();
-      } else if (e.key === "a") {
-        settings.autoLoadNextPage = !settings.autoLoadNextPage;
-        saveSettings(settings);
-        if (settings.autoLoadNextPage) loader.start();
-        else loader.stop();
-        bar.syncToggles();
       } else if (e.key === "o") {
         settings.opOnly = !settings.opOnly;
         saveSettings(settings);
@@ -2031,11 +1911,9 @@
         bar.syncToggles();
         reparseGallery();
       } else if (e.key === "p") {
-        if (parsed.previousUrl) location.href = parsed.previousUrl;
+        if (settings.view !== "gallery" && parsed.previousUrl) location.href = parsed.previousUrl;
       } else if (e.key === "n") {
-        if (parsed.nextUrl) location.href = parsed.nextUrl;
-      } else if (e.key === "l") {
-        loader.loadNext();
+        if (settings.view !== "gallery" && parsed.nextUrl) location.href = parsed.nextUrl;
       }
     });
 

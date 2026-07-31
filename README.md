@@ -26,10 +26,10 @@ The toolbar sits at the top of the native forum view, providing quick access to 
 - **Lightbox** — `←` / `→` navigation, image preloading, info panel hidden by default (toggle with `i`), caption + EXIF display
 - **Dynamic Image Support** — MutationObserver detects images loaded dynamically by Chiphell's JavaScript (only ~10 placeholder `<img>` tags in the raw HTML; JS inserts the rest from `static.chiphell.com` CDN)
 - **Chiphell Theme** — Light UI matching Chiphell's native design: `#a90000` red accents, 微软雅黑 font stack
-- **Toolbar Controls** — Forum/Gallery toggle, declutter, OP-only, hide quoted images, external images toggle, auto-load, page jump
+- **Toolbar Controls** — Forum/Gallery toggle, declutter, OP-only, hide quoted images, external images toggle, and forum-view page navigation/jump
 - **Smart Filtering** — Excludes avatars, smilies, signatures, quoted images (toggleable), and site chrome icons; only user-uploaded content images
 - **Source Post Modal** — View the original post text with full HTML content
-- **Keyboard Shortcuts** — `?` help, `f` forum, `g` gallery, `d` declutter, `o` OP-only, `q` hide quotes, `a` auto-load, `p`/`n` page nav, `l` load next page
+- **Keyboard Shortcuts** — `?` help, `f` forum, `g` gallery, `d` declutter, `o` OP-only, `q` hide quotes, `p`/`n` forum-view page navigation
 - **Help Modal** — Keyboard shortcut reference with scroll lock, Escape to close
 - **Accessibility** — ARIA labels, focus trapping in dialogs, focus-visible outlines, `prefers-reduced-motion` support
 - **Settings Persistence** — View preferences saved to `localStorage`
@@ -44,9 +44,7 @@ The toolbar sits at the top of the native forum view, providing quick access to 
 | `d` | Toggle declutter (hide signatures, etc.) |
 | `o` | Toggle OP-only (show only first post's images) |
 | `q` | Toggle hide quoted images |
-| `a` | Toggle auto-load next page |
 | `p` / `n` | Previous / next page |
-| `l` | Load next page into gallery |
 | `i` | Toggle info panel in lightbox |
 | `←` / `→` | Previous / next image in lightbox |
 | `Esc` | Close lightbox / modal / help |
@@ -76,7 +74,7 @@ The script parses Discuz X3.5's DOM to extract attachment images from each post,
 
 **Dynamic loading:** Chiphell serves only ~10 placeholder `<img>` tags in the server-rendered HTML (with `src="static/image/common/none.gif"`). JavaScript dynamically inserts the remaining 120+ images and replaces `src` with real CDN URLs. A MutationObserver watches for these DOM changes and re-parses the page with a 500ms debounce.
 
-Images are displayed at full resolution with `loading="lazy"` and `decoding="async"`. The lightbox preloads adjacent images for smooth navigation. Multi-page threads support auto-loading the next page's images into the gallery.
+Images are displayed at full resolution with `loading="lazy"` and `decoding="async"`. The lightbox preloads adjacent images for smooth navigation. Gallery mode stays on the current thread page; switch to forum view for explicit page navigation or page jumps.
 
 ## Project Structure
 
