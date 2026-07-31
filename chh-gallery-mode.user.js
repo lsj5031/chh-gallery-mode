@@ -321,12 +321,20 @@
     return out;
   }
   function findMessageBody(postEl) {
-    return (
-      postEl.querySelector('[id^="postmessage_"]') ||
-      postEl.querySelector("td.t_msg") ||
-      postEl.querySelector(".t_fsz") ||
-      postEl.querySelector("[id^='postmessage_']")
-    );
+    const candidates = [
+      postEl.querySelector('[id^="postmessage_"]'),
+      postEl.querySelector("td.t_msg"),
+      postEl.querySelector(".t_fsz"),
+      postEl.querySelector("[id^='postmessage_']"),
+    ].filter(Boolean);
+    // Some Discuz skins put the text in #postmessage_* but render attachment
+    // images in sibling nodes inside the surrounding .t_fsz wrapper. Prefer
+    // the first candidate that actually contains a native attachment so those
+    // images are not mistaken for a post with no pictures.
+    for (let i = 0; i < candidates.length; i++) {
+      if (candidates[i].querySelector('img[id^="aimg_"]')) return candidates[i];
+    }
+    return candidates[0] || null;
   }
   function findAuthorName(postEl) {
     const matches = postEl.querySelectorAll(".authi");
@@ -1729,7 +1737,12 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const text = await res.text();
         const doc = new DOMParser().parseFromString(text, "text/html");
-        const nextParsed = parsePage(doc, ctx.parsed.nextUrl, ctx.settings.includeExternalImages, ctx.settings.hideQuotedImages);
+        const nextParsed = parsePage(
+          doc,
+          ctx.parsed.nextUrl,
+          ctx.settings.includeExternalImages,
+          ctx.settings.hideQuotedImages
+        );
         if (!nextParsed.posts.length) {
           setStatus(
             "\u4e0b\u4e00\u9875\u672a\u53d1\u73b0\u53ef\u7528\u56fe\u7247\u3002",
@@ -1794,7 +1807,12 @@
     applyModClutter();
     applyDeclutter(settings);
 
-    const parsed = parsePage(document, location.href, settings.includeExternalImages, settings.hideQuotedImages);
+    const parsed = parsePage(
+      document,
+      location.href,
+      settings.includeExternalImages,
+      settings.hideQuotedImages
+    );
     const flat = toGalleryItems(parsed);
     const galleryRoot = el("div", NS + "-gallery-root");
     const factory = {
@@ -1825,7 +1843,12 @@
     };
 
     function reparseGallery() {
-      const fresh = parsePage(document, location.href, factory.settings.includeExternalImages, factory.settings.hideQuotedImages);
+      const fresh = parsePage(
+        document,
+        location.href,
+        factory.settings.includeExternalImages,
+        factory.settings.hideQuotedImages
+      );
       factory.parsed.posts = fresh.posts;
       factory.flat = toGalleryItems(fresh);
       factory.lightbox.updateItems(factory.flat);
@@ -1856,7 +1879,10 @@
           if (m.type === "childList") {
             for (let j = 0; j < m.addedNodes.length; j++) {
               const n = m.addedNodes[j];
-              if (n.nodeType === 1 && (n.tagName === "IMG" || (n.querySelector && n.querySelector("img")))) {
+              if (
+                n.nodeType === 1 &&
+                (n.tagName === "IMG" || (n.querySelector && n.querySelector("img")))
+              ) {
                 scheduleReparse();
                 return;
               }
@@ -1941,7 +1967,9 @@
       parsed.pageNumber +
       " / " +
       (parsed.lastPageNumber || "?") +
-      " \u9875 \u00b7 \u56fe\u7247\uff1a<strong class=\"" + NS + "-count\">" +
+      ' \u9875 \u00b7 \u56fe\u7247\uff1a<strong class="' +
+      NS +
+      '-count">' +
       flat.length +
       "</strong>";
     galleryRoot.appendChild(summary);
