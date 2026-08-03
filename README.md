@@ -29,7 +29,7 @@ The script uses `@grant none` and does not require a separate server, build step
 - **论坛 / Forum** — return to the native Chiphell thread view.
 - **隐藏元素 / Declutter** — hide signatures and selected forum chrome.
 - **外部图 / External images** — include or exclude hot-linked images that are not native Chiphell attachments.
-- **只看楼主 / OP only** — show images from the original poster only.
+- **只看楼主 / OP only** — follow Chiphell's native `authorid` filter for the original poster; click it again to return to the unfiltered thread.
 - **隐藏引用 / Hide quotes** — exclude images inside quoted posts.
 
 Gallery mode is deliberately limited to the current page. There is no auto-load, infinite scroll, next-page button, page-jump control, or gallery `p`/`n` page navigation.

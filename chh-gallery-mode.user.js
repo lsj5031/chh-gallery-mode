@@ -259,6 +259,46 @@
       return pageUrl + "#post_" + postId;
     }
   }
+  function authorIdFromUrl(url, base) {
+    try {
+      const u = new URL(url, base || location.href);
+      const authorId = u.searchParams.get("authorid");
+      return authorId && /^\d+$/.test(authorId) ? authorId : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function removeAuthorIdFromUrl(url, base) {
+    try {
+      const u = new URL(url, base || location.href);
+      u.searchParams.delete("authorid");
+      return u.href;
+    } catch (e) {
+      return url;
+    }
+  }
+  function findAuthorFilterUrl(postEl, pageUrl) {
+    if (!postEl) return null;
+    const tid = threadIdFromUrl(pageUrl);
+    const links = postEl.querySelectorAll("a[href]");
+    for (let i = 0; i < links.length; i++) {
+      const href = resolveUrl(links[i].getAttribute("href"), pageUrl);
+      if (!href || !authorIdFromUrl(href, pageUrl)) continue;
+      try {
+        const u = new URL(href, pageUrl);
+        if (
+          u.pathname.match(PATHNAME_LEGACY_RE) &&
+          u.searchParams.get("mod") === "viewthread" &&
+          u.searchParams.get("tid") === tid
+        ) {
+          return u.href;
+        }
+      } catch (e) {
+        /* ignore malformed links */
+      }
+    }
+    return null;
+  }
   function parseThreadPageUrl(url, tid, base) {
     try {
       const u = new URL(url, base || location.href);
@@ -615,6 +655,7 @@
   function parsePage(doc, pageUrl, includeExternalImages, hideQuotedImages) {
     const entries = findPostContainers(doc);
     const pagination = parsePagination(doc, pageUrl);
+    const opOnlyUrl = entries.length ? findAuthorFilterUrl(entries[0].postEl, pageUrl) : null;
     const posts = [];
     for (let i = 0; i < entries.length; i++) {
       const post = parsePost(entries[i], pageUrl, i, includeExternalImages, hideQuotedImages);
@@ -636,6 +677,7 @@
       previousUrl: pagination.previousUrl,
       nextUrl: pagination.nextUrl,
       lastPageNumber: pagination.lastPageNumber,
+      opOnlyUrl: opOnlyUrl,
     };
   }
 
@@ -1676,12 +1718,27 @@
       }
       syncToggles();
     });
-    opOnlyBtn.addEventListener("click", function () {
+    function goToOpOnly() {
+      const currentAuthorId = authorIdFromUrl(location.href);
+      const opAuthorId = authorIdFromUrl(ctx.opOnlyUrl);
+      if (currentAuthorId && (!opAuthorId || currentAuthorId === opAuthorId)) {
+        settings.opOnly = false;
+        saveSettings(settings);
+        location.href = removeAuthorIdFromUrl(location.href);
+        return;
+      }
+      if (ctx.opOnlyUrl) {
+        settings.opOnly = true;
+        saveSettings(settings);
+        location.href = ctx.opOnlyUrl;
+        return;
+      }
       settings.opOnly = !settings.opOnly;
       saveSettings(settings);
       ctx.filterChanged && ctx.filterChanged();
       syncToggles();
-    });
+    }
+    opOnlyBtn.addEventListener("click", goToOpOnly);
     quotedBtn.addEventListener("click", function () {
       settings.hideQuotedImages = !settings.hideQuotedImages;
       saveSettings(settings);
@@ -1703,7 +1760,7 @@
     });
 
     syncToggles();
-    return { bar: bar, syncToggles: syncToggles };
+    return { bar: bar, syncToggles: syncToggles, toggleOpOnly: goToOpOnly };
   }
 
   // ---------------------------------------------------------------------------
@@ -1735,6 +1792,11 @@
       settings.includeExternalImages,
       settings.hideQuotedImages
     );
+    const currentAuthorId = authorIdFromUrl(location.href);
+    const opAuthorId = authorIdFromUrl(parsed.opOnlyUrl);
+    if (currentAuthorId && opAuthorId && currentAuthorId === opAuthorId) {
+      settings.opOnly = true;
+    }
     const flat = toGalleryItems(parsed);
     const galleryRoot = el("div", NS + "-gallery-root");
     const factory = {
@@ -1858,6 +1920,7 @@
       lastPageNumber: parsed.lastPageNumber,
       previousUrl: parsed.previousUrl,
       nextUrl: parsed.nextUrl,
+      opOnlyUrl: parsed.opOnlyUrl,
       gateway: null,
       buildPageUrl: factory.buildPageUrl,
       helpModal: factory.helpModal,
@@ -1954,10 +2017,7 @@
         applyDeclutter(settings);
         bar.syncToggles();
       } else if (e.key === "o") {
-        settings.opOnly = !settings.opOnly;
-        saveSettings(settings);
-        updateOpOnlyVisibility();
-        bar.syncToggles();
+        bar.toggleOpOnly();
       } else if (e.key === "q") {
         settings.hideQuotedImages = !settings.hideQuotedImages;
         saveSettings(settings);
