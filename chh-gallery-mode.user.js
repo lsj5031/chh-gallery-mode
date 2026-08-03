@@ -393,7 +393,7 @@
     });
     return div.innerHTML;
   }
-  function parseContentExtras(messageBody) {
+  function parseContentExtras(messageBody, pageUrl) {
     if (!messageBody) return { captionText: "", htmlContent: "", exifText: "" };
     const clone = messageBody.cloneNode(true);
     // Remove image nodes BEFORE we capture caption text — image attrs are
@@ -416,7 +416,26 @@
     const captionSource = clone.textContent;
     const captionText = normalizeWhitespace(captionSource);
     // Quote and signature removal sanitization may have left nothing meaningful.
-    const htmlContent = sanitizeHtmlString(messageBody.innerHTML);
+    const safeContent = document.createElement("div");
+    safeContent.innerHTML = sanitizeHtmlString(messageBody.innerHTML);
+    safeContent.querySelectorAll("img").forEach(function (img) {
+      const currentUrl = resolveUrl(img.getAttribute("src"), pageUrl);
+      let fallbackUrl = null;
+      ["data-src", "file", "zoomfile"].some(function (attr) {
+        const candidate = resolveUrl(img.getAttribute(attr), pageUrl);
+        if (candidate) {
+          fallbackUrl = candidate;
+          return true;
+        }
+        return false;
+      });
+      if (fallbackUrl && (!currentUrl || isChromeImageUrl(currentUrl))) {
+        img.setAttribute("src", fallbackUrl);
+      } else if (currentUrl) {
+        img.setAttribute("src", currentUrl);
+      }
+    });
+    const htmlContent = safeContent.innerHTML;
     const exifText = extractExif(captionText);
     return { captionText: captionText, htmlContent: htmlContent, exifText: exifText };
   }
@@ -488,7 +507,7 @@
         ? resolveUrl(posterEl.getAttribute("href"), pageUrl)
         : null;
     const tsText = parseTimestamp(postEl);
-    const extras = parseContentExtras(body);
+    const extras = parseContentExtras(body, pageUrl);
     const stableId = postId || pageUrl + "#idx" + fallbackIndex;
     const images = [];
     if (body) {
@@ -1264,6 +1283,7 @@
       dialog.addEventListener("keydown", function (e) {
         if (e.key === "Tab") trapTab(dialog, e);
       });
+      document.body.appendChild(dialog);
     }
     function close() {
       if (!dialog) return;
