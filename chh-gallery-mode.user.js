@@ -249,6 +249,16 @@
     if (m2) return m2[2];
     return null;
   }
+  function postUrlFromId(pageUrl, postId) {
+    if (!postId) return pageUrl;
+    try {
+      const u = new URL(pageUrl, location.href);
+      u.hash = "post_" + postId;
+      return u.href;
+    } catch (e) {
+      return pageUrl + "#post_" + postId;
+    }
+  }
   function parseThreadPageUrl(url, tid, base) {
     try {
       const u = new URL(url, base || location.href);
@@ -499,6 +509,7 @@
       htmlContent: extras.htmlContent,
       images: images,
       pageUrl: pageUrl,
+      postUrl: postUrlFromId(pageUrl, postId),
       pageNumber: parsePageNumberFromUrl(pageUrl),
     };
   }
@@ -637,7 +648,7 @@
   .${NS}-spacer{display:none;}.${NS}-pageinfo{flex:1 1 100%;}
   .${NS}-seg,.${NS}-seg button,.${NS}-btn{min-height:40px;}
   .${NS}-jump{width:72px;min-height:40px;}
-  .${NS}-grid{column-count:2;}
+  .${NS}-grid{column-count:1;}
   .${NS}-bar button,.${NS}-bar a.${NS}-btn{font-size:13px;}
   label.${NS}-btn{user-select:none;}
 }
@@ -1763,12 +1774,33 @@
         attributes: true,
         attributeFilter: ["src", "file"],
       };
+      const ownedUiSelector =
+        "." +
+        NS +
+        "-bar, ." +
+        NS +
+        "-gallery-root, dialog." +
+        NS +
+        "-lightbox, dialog." +
+        NS +
+        "-post-modal, dialog." +
+        NS +
+        "-help";
+      function belongsToOwnedUi(node) {
+        return (
+          node &&
+          node.nodeType === 1 &&
+          (node.matches(ownedUiSelector) || !!node.closest(ownedUiSelector))
+        );
+      }
       const observer = new MutationObserver(function (mutations) {
         for (let i = 0; i < mutations.length; i++) {
           const m = mutations[i];
+          if (belongsToOwnedUi(m.target)) continue;
           if (m.type === "childList") {
             for (let j = 0; j < m.addedNodes.length; j++) {
               const n = m.addedNodes[j];
+              if (belongsToOwnedUi(n)) continue;
               if (
                 n.nodeType === 1 &&
                 (n.tagName === "IMG" || (n.querySelector && n.querySelector("img")))
