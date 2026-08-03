@@ -691,7 +691,7 @@
   .${NS}-cardlinks{margin-top:auto;padding:8px 10px;display:flex;gap:12px;border-top:1px solid #eee;}
   .${NS}-cardlinks a{color:#a90000;text-decoration:none;font-size:12px;}
   .${NS}-cardlinks a:hover{text-decoration:underline;color:#cc0000;}
-  html.${NS}-view-gallery .${NS}-meta,html.${NS}-view-gallery .${NS}-cardlinks{display:none;}
+  html.${NS}-view-gallery .${NS}-meta{display:none;}
   .${NS}-empty{padding:32px 16px;color:#999;background:#f8f8f8;text-align:center;}
   html.${NS}-declutter .${NS}-declutter-hidden{display:none !important;}
   .${NS}-thumbbtn{display:block;width:100%;padding:0;margin:0;border:0;background:#f0f0f0;cursor:zoom-in;line-height:0;}

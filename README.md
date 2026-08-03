@@ -25,7 +25,7 @@ The script uses `@grant none` and does not require a separate server, build step
 
 ### Gallery view
 
-- **画廊 / Gallery** — show the current page's discovered images in an image-only responsive masonry grid. Open an image to access its details and source links.
+- **画廊 / Gallery** — show the current page's discovered images in a responsive masonry grid with source and original-image links. Open an image to access its details.
 - **论坛 / Forum** — return to the native Chiphell thread view.
 - **隐藏元素 / Declutter** — hide signatures and selected forum chrome.
 - **外部图 / External images** — include or exclude hot-linked images that are not native Chiphell attachments.
@@ -59,7 +59,7 @@ These controls are intentionally unavailable in gallery view so browsing a galle
 
 <img src="screenshot-gallery.jpg" width="100%" alt="Gallery View">
 
-Masonry-style photo grid with full-resolution images. Image details and source links are available in the lightbox.
+Masonry-style photo grid with full-resolution images and source/original-image links. Image details are available in the lightbox.
 
 ### Lightbox Viewer
 
