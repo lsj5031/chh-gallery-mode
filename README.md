@@ -75,7 +75,7 @@ The toolbar sits above the native forum view, providing quick access to the gall
 
 ## Features
 
-- **Gallery Grid** — 4-column masonry layout (responsive: 3-col tablet, 2-col mobile) with lazy-loaded full-resolution images
+- **Gallery Grid** — 3-column masonry layout on desktop and tablet (responsive: 1-col mobile) with lazy-loaded full-resolution images
 - **Lightbox** — `←` / `→` navigation, image preloading, info panel hidden by default (toggle with `i`), caption + EXIF display
 - **Dynamic Image Support** — MutationObserver detects images loaded dynamically by Chiphell's JavaScript (only ~10 placeholder `<img>` tags in the raw HTML; JS inserts the rest from `static.chiphell.com` CDN)
 - **Chiphell Theme** — Light UI matching Chiphell's native design: `#a90000` red accents, 微软雅黑 font stack
@@ -120,7 +120,7 @@ The script only runs on Chiphell hosts and is loaded at `document-idle` so the f
 ### The gallery says no images were found
 
 1. Confirm the page is a supported Chiphell thread URL.
-2. Wait briefly for the page's attachment JavaScript to finish, then refresh once if necessary.
+2. Wait briefly for the page's attachment JavaScript to finish; the userscript watches for those images and reparses the gallery automatically. Refresh only as a fallback if the native forum itself never finishes loading the attachments.
 3. Check the native **论坛 / Forum** view to confirm the images are visible there.
 4. If the images are hot-linked rather than Chiphell attachments, **外部图 / External images** is enabled by default; if needed, click it to ensure the filter is on.
 5. If an image is inside a quote, disable **隐藏引用 / Hide quotes** if you want quoted images included.
@@ -144,7 +144,7 @@ The script parses Discuz X3.5's DOM to extract attachment images from each post,
 - `static.chiphell.com/forum/` CDN URLs (Chiphell's attachment CDN)
 - External images when enabled through the toolbar
 
-Chiphell may initially serve only a small number of placeholder `<img>` tags with `src="static/image/common/none.gif"`. Its own JavaScript then inserts or updates the remaining attachment images. A MutationObserver watches for those DOM changes and reparses the current document with a short debounce.
+Chiphell may initially serve only a small number of placeholder `<img>` tags with `src="static/image/common/none.gif"`. Its own JavaScript then inserts or updates the remaining attachment images. A MutationObserver watches for those DOM changes and reparses the current document with a short debounce, so a normal page refresh is not required after the attachments appear.
 
 Images are displayed at full resolution with `loading="lazy"` and `decoding="async"`. The lightbox preloads adjacent images for smooth navigation within the current page. No background fetch or automatic page loading is performed.
 

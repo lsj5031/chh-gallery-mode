@@ -705,6 +705,10 @@
   .${NS}-note{opacity:.65;font-size:12px;}
   .${NS}-summary{padding:8px 16px;background:#f3f3f3;color:#444;font:13px/1.5 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;border-bottom:1px solid #ddd;display:flex;gap:16px;flex-wrap:wrap;}
   .${NS}-summary strong{color:#a90000;font-weight:bold;}
+  html.${NS}-view-gallery .chhg-native-hidden{display:none !important;}
+  .${NS}-gallery-root{display:none;}
+  html.${NS}-view-gallery .${NS}-gallery-root{display:block;}
+  .${NS}-grid{padding:16px;background:#f8f8f8;column-count:3;column-gap:16px;}
   @media (max-width:700px){.${NS}-bar{align-items:stretch;}
   .${NS}-spacer{display:none;}.${NS}-pageinfo{flex:1 1 100%;}
   .${NS}-seg,.${NS}-seg button,.${NS}-btn{min-height:40px;}
@@ -713,13 +717,7 @@
   .${NS}-bar button,.${NS}-bar a.${NS}-btn{font-size:13px;}
   label.${NS}-btn{user-select:none;}
 }
-  @media (min-width:701px) and (max-width:1100px){.${NS}-grid{column-count:3;}
-}
-  html.${NS}-view-gallery .chhg-native-hidden{display:none !important;}
-  .${NS}-gallery-root{display:none;}
-  html.${NS}-view-gallery .${NS}-gallery-root{display:block;}
-  .${NS}-grid{padding:16px;background:#f8f8f8;column-count:4;column-gap:16px;}
-  .${NS}-card{display:inline-block;width:100%;vertical-align:top;background:#fff;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;color:#444;font:13px/1.4 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;margin-bottom:16px;page-break-inside:avoid;break-inside:avoid;transition:box-shadow .2s;}
+    .${NS}-card{display:inline-block;width:100%;vertical-align:top;background:#fff;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;color:#444;font:13px/1.4 微软雅黑,Tahoma,\"Microsoft YaHei\",Simsun,sans-serif;margin-bottom:16px;page-break-inside:avoid;break-inside:avoid;transition:box-shadow .2s;}
   .${NS}-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.1);}
   .${NS}-thumbwrap{position:relative;background:#f0f0f0;line-height:0;}
   .${NS}-thumb{display:block;width:100%;height:auto;object-fit:contain;background:#f0f0f0;}
@@ -1506,11 +1504,10 @@
   // ---------------------------------------------------------------------------
   // 12. Control bar + view switching
   // ---------------------------------------------------------------------------
-  function applyView(settings, refreshLightbox) {
+  function applyView(settings) {
     const root = document.documentElement;
     if (settings.view === "gallery") root.classList.add(NS + "-view-gallery");
     else root.classList.remove(NS + "-view-gallery");
-    if (typeof refreshLightbox === "function") refreshLightbox();
   }
   function applyDeclutter(settings) {
     const root = document.documentElement;
@@ -1712,10 +1709,8 @@
     externalBtn.addEventListener("click", function () {
       settings.includeExternalImages = !settings.includeExternalImages;
       saveSettings(settings);
-      if (!settings.includeExternalImages) {
-        // Re-parse the page in gallery view with externals disabled.
-        ctx.reparseRequest && ctx.reparseRequest();
-      }
+      // Re-parse after either change so excluded images can be restored too.
+      ctx.reparseRequest && ctx.reparseRequest();
       syncToggles();
     });
     function goToOpOnly() {
@@ -1822,10 +1817,11 @@
     });
     factory.postModal = createPostModal();
     factory.helpModal = createHelpModal();
-    factory.refreshLightboxRef = function () {
-      factory.lightbox.refreshItems();
-    };
-
+    let cancelPendingReparse = function () {};
+    function requestReparse() {
+      cancelPendingReparse();
+      reparseGallery();
+    }
     function reparseGallery() {
       const fresh = parsePage(
         document,
@@ -1838,7 +1834,6 @@
       factory.lightbox.updateItems(factory.flat);
       factory.gallery.clear();
       factory.gallery.append(factory.flat.slice());
-      factory.refreshLightboxRef();
       const countEl = summary.querySelector("." + NS + "-count");
       if (countEl) countEl.textContent = factory.flat.length;
     }
@@ -1898,13 +1893,21 @@
           }
         }
       });
+      cancelPendingReparse = function () {
+        if (!pendingReparse) return;
+        clearTimeout(pendingReparse);
+        pendingReparse = null;
+      };
       function scheduleReparse() {
-        if (pendingReparse) clearTimeout(pendingReparse);
+        cancelPendingReparse();
         pendingReparse = setTimeout(function () {
           pendingReparse = null;
           observer.disconnect();
-          reparseGallery();
-          observer.observe(document.body, observerConfig);
+          try {
+            reparseGallery();
+          } finally {
+            observer.observe(document.body, observerConfig);
+          }
         }, 500);
       }
       observer.observe(document.body, observerConfig);
@@ -1924,9 +1927,7 @@
       gateway: null,
       buildPageUrl: factory.buildPageUrl,
       helpModal: factory.helpModal,
-      reparseRequest: function () {
-        reparseGallery();
-      },
+      reparseRequest: requestReparse,
       filterChanged: function () {
         updateOpOnlyVisibility();
       },
@@ -2022,7 +2023,7 @@
         settings.hideQuotedImages = !settings.hideQuotedImages;
         saveSettings(settings);
         bar.syncToggles();
-        reparseGallery();
+        requestReparse();
       } else if (e.key === "p") {
         if (settings.view !== "gallery" && parsed.previousUrl) location.href = parsed.previousUrl;
       } else if (e.key === "n") {
