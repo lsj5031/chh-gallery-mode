@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CHH Gallery Mode
 // @namespace    https://github.com/lsj5031/chh-gallery-mode
-// @version      0.1.0
+// @version      0.2.0
 // @description  Responsive gallery + accessible lightbox for Chiphell (Discuz X3.5) photo threads. Only shows user-uploaded attachments (or opted-in external images); excludes avatars, smilies, quoted images, and signatures. Keyboard shortcuts, help modal, declutter, and OP-only filter.
 // @author       lsj5031
 // @match        *://*.chiphell.com/forum.php?mod=viewthread&tid=*
@@ -116,6 +116,7 @@
   const TEMPLATE_MARKER = "/template/";
   const ATTACH_HREF_TOKEN = "mod=attachment";
   const DEBUG = false;
+  const WHEEL_NAV_COOLDOWN_MS = 250; // ms between wheel-triggered lightbox navigations
   const PATHNAME_REWRITE_RE = /^\/thread-(\d+)(?:-\d+-\d+)?\.html$/;
   const PATHNAME_LEGACY_RE = /^\/forum\.php$/;
   const QUERY_REWRITE_RE = /(^|[?;&])mod=viewthread(&|$)/;
@@ -999,6 +1000,7 @@
     let infoVisible = false;
     const locker = createScrollLocker();
     let loadToken = 0;
+    let lastWheelNav = 0; // Timestamp of the last wheel-triggered navigation
     function build() {
       const wrap = document.createElement("div");
       wrap.innerHTML =
@@ -1113,6 +1115,35 @@
       dialog.addEventListener("close", function () {
         locker.unlock();
       });
+
+      // Mouse wheel: scroll down = next image, scroll up = previous image,
+      // mirroring the arrow keys. Only this lightbox consumes wheel input;
+      // the page and every other dialog keep their native scrolling.
+      dialog.addEventListener(
+        "wheel",
+        function (e) {
+          // Never hijack zoom (ctrl/cmd+wheel) or horizontal panning (shift+wheel).
+          if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+          // Ignore sub-pixel deltas (e.g. trackpad inertia fade-outs).
+          if (Math.abs(e.deltaY) < 1) return;
+          // A long caption/EXIF/info panel can scroll; let it win when hovered.
+          if (e.target && e.target.closest) {
+            const info = e.target.closest("." + NS + "-lb-info");
+            if (info && info.scrollHeight > info.clientHeight) return;
+          }
+          e.preventDefault();
+          // Debounce so one quick wheel gesture advances a single image.
+          const now = Date.now();
+          if (now - lastWheelNav < WHEEL_NAV_COOLDOWN_MS) return;
+          lastWheelNav = now;
+          if (e.deltaY > 0) {
+            if (current < items.length - 1) show(current + 1);
+          } else if (current > 0) {
+            show(current - 1);
+          }
+        },
+        { passive: false }
+      );
       document.body.appendChild(dialog);
     }
     function preload(index) {
@@ -1403,6 +1434,11 @@
       },
       {
         keys: "\u2190 / \u2192",
+        desc: "\u4e0a\uff0f\u4e0b\u4e00\u5f20\u56fe",
+        group: "\u5bf9\u8bdd\u6846",
+      },
+      {
+        keys: "\u9f20\u6807\u6eda\u8f6e \u2193 / \u2191",
         desc: "\u4e0a\uff0f\u4e0b\u4e00\u5f20\u56fe",
         group: "\u5bf9\u8bdd\u6846",
       },

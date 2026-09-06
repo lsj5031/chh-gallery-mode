@@ -38,6 +38,7 @@ Gallery mode is deliberately limited to the current page. There is no auto-load,
 
 - Click any image card to open the lightbox.
 - Use `←` / `→` to move between images on the current page.
+- Scroll the mouse wheel **down / up** in the lightbox to move to the next / previous image; a long caption or EXIF panel under the cursor still scrolls natively.
 - Press `i` or click the info button to show author, timestamp, caption, EXIF, source-post, and original-image details.
 - Click **源文本阅读 / Source post** to inspect the sanitized post content.
 - Click **原图 / Original** to open the full image in a new tab.
@@ -76,7 +77,7 @@ The toolbar sits above the native forum view, providing quick access to the gall
 ## Features
 
 - **Gallery Grid** — 3-column masonry layout on desktop and tablet (responsive: 1-col mobile) with lazy-loaded full-resolution images
-- **Lightbox** — `←` / `→` navigation, image preloading, info panel hidden by default (toggle with `i`), caption + EXIF display
+- **Lightbox** — `←` / `→` / mouse-wheel navigation, image preloading, info panel hidden by default (toggle with `i`), caption + EXIF display
 - **Dynamic Image Support** — MutationObserver detects images loaded dynamically by Chiphell's JavaScript (only ~10 placeholder `<img>` tags in the raw HTML; JS inserts the rest from `static.chiphell.com` CDN)
 - **Chiphell Theme** — Light UI matching Chiphell's native design: `#a90000` red accents, 微软雅黑 font stack
 - **Toolbar Controls** — Forum/Gallery toggle, declutter, OP-only, quoted-image filtering, and external-image filtering
